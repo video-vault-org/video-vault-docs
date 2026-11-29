@@ -762,8 +762,7 @@
                 Konfiguration und das Kontoprofil mit verpackten Schlüsseln bleiben im Browserspeicher.
               </p>
               <p>
-                Ein Service Worker hält die lokalen App-Dateien offline verfügbar und vermittelt entschlüsselte Bereiche an den Player. Er bekommt keine dauerhafte Kopie der offenen Archivschlüssel. Die Seite muss für Wiedergabe und Download geöffnet
-                und entsperrt bleiben.
+                Ein Service Worker hält die lokalen App-Dateien offline verfügbar und vermittelt entschlüsselte Bereiche an den Player. Er bekommt keine dauerhafte Kopie der offenen Archivschlüssel. Für Wiedergabe und Downloads müssen die Videoansicht und der App-Tab geöffnet und entsperrt bleiben. Das Schließen der Videoansicht bricht deren laufenden Download ab und entfernt die Medienfreigabe samt Referenz auf den nur im Arbeitsspeicher gehaltenen Dateischlüssel. Auch das Öffnen einer neuen Videoansicht, Abmelden oder Sperren beendet den bisherigen Download.
               </p>
               <h3>Schutz vor eingeschleustem Anwendungscode</h3>
               <p>HttpOnly verhindert das Auslesen der Session-Kennung durch JavaScript. Eingeschleuster Code könnte trotzdem im Namen einer offenen Session handeln oder Passwort und entschlüsselte Inhalte abgreifen. Cookies und CSRF-Schutz ersetzen daher keinen Schutz vor XSS und manipuliertem Anwendungscode.</p>
@@ -1255,8 +1254,7 @@
                 wrapped keys remain in browser storage.
               </p>
               <p>
-                A service worker makes local application assets available offline and passes decrypted ranges to the player. It does not receive a persistent copy of the unwrapped archive keys. The page must stay open and unlocked for playback and
-                downloads.
+                A service worker makes local application assets available offline and passes decrypted ranges to the player. It does not receive a persistent copy of the unwrapped archive keys. The video view and app tab must stay open and unlocked for playback and downloads. Closing the video view cancels its active download and removes the media capability, including its reference to the file key held only in memory. Opening another video view, signing out or locking also stops the previous download.
               </p>
               <h3>Protection against injected application code</h3>
               <p>HttpOnly prevents JavaScript from reading the session credential. Injected code could still act through an open session or capture passwords and decrypted content. Cookies and CSRF protection therefore do not replace defenses against XSS and manipulated application code.</p>
