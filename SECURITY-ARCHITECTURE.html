@@ -764,6 +764,9 @@
               <p>
                 Ein Service Worker hält die lokalen App-Dateien offline verfügbar und vermittelt entschlüsselte Bereiche an den Player. Er bekommt keine dauerhafte Kopie der offenen Archivschlüssel. Für Wiedergabe und Downloads müssen die Videoansicht und der App-Tab geöffnet und entsperrt bleiben. Das Schließen der Videoansicht bricht deren laufenden Download ab und entfernt die Medienfreigabe samt Referenz auf den nur im Arbeitsspeicher gehaltenen Dateischlüssel. Auch das Öffnen einer neuen Videoansicht, Abmelden oder Sperren beendet den bisherigen Download.
               </p>
+              <p>
+                Bei Download-Fehlern schreibt die App eine lokale Diagnose in die Browser-Konsole: Fehlerphase, technische Fehlerkategorie, einen bekannten Standard-Fehlertyp, gegebenenfalls den HTTP-Fehlerstatus sowie die zuletzt gemeldete und erwartete Anzahl der Klartextbytes. Derselbe Fehler wird pro Download nur einmal protokolliert; ein gewollter Abbruch erzeugt keinen solchen Fehlereintrag. Diese Diagnose enthält keine Schlüssel, Zugangsdaten, Video- oder Dateinamen, URLs, Datei- oder Antwortinhalte und keine ursprünglichen Exception-Texte oder Stacktraces.
+              </p>
               <h3>Schutz vor eingeschleustem Anwendungscode</h3>
               <p>HttpOnly verhindert das Auslesen der Session-Kennung durch JavaScript. Eingeschleuster Code könnte trotzdem im Namen einer offenen Session handeln oder Passwort und entschlüsselte Inhalte abgreifen. Cookies und CSRF-Schutz ersetzen daher keinen Schutz vor XSS und manipuliertem Anwendungscode.</p>
               <p>
@@ -1255,6 +1258,9 @@
               </p>
               <p>
                 A service worker makes local application assets available offline and passes decrypted ranges to the player. It does not receive a persistent copy of the unwrapped archive keys. The video view and app tab must stay open and unlocked for playback and downloads. Closing the video view cancels its active download and removes the media capability, including its reference to the file key held only in memory. Opening another video view, signing out or locking also stops the previous download.
+              </p>
+              <p>
+                On download failures, the app writes a local diagnostic to the browser console: failure phase, technical error category, a recognized standard error type, the HTTP error status when available, and the last reported and expected plaintext byte counts. A failure is logged only once per download; intentional cancellation does not produce this error entry. These diagnostics contain no keys, credentials, video or file names, URLs, file or response contents, or original exception messages or stack traces.
               </p>
               <h3>Protection against injected application code</h3>
               <p>HttpOnly prevents JavaScript from reading the session credential. Injected code could still act through an open session or capture passwords and decrypted content. Cookies and CSRF protection therefore do not replace defenses against XSS and manipulated application code.</p>
