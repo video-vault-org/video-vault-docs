@@ -528,13 +528,19 @@
                 Nach erfolgreicher Anmeldung erhält dein Browser eine zufällige 256-Bit-Session-Kennung. Sie liegt ausschließlich in einem <strong>HttpOnly-Cookie</strong>: JavaScript kann sie nicht auslesen. Das Cookie ist an diesen Host gebunden, gilt für die gesamte Anwendung und verwendet <code>Secure</code> sowie <code>SameSite=Strict</code>. Regulärer Betrieb benötigt HTTPS. Eine ausdrücklich aktivierte Entwicklungsoption erlaubt Cookies ohne Secure nur bei lokaler Loopback-Verbindung und außerhalb des Produktionsmodus.
               </p>
               <p>
-                Die Session erlaubt Serverzugriffe, entschlüsselt aber keine Videos. Der Server speichert nur einen Hash ihrer Kennung in der konfigurierten Datenbank. Bei jeder geschützten Anfrage prüft er Ablaufzeit und Widerrufsversion und lädt das aktuelle Konto samt Rollen. Die gespeicherte Session-Version ist zusätzlich an den aktuellen Benutzernamen und den gespeicherten Passwortnachweis gebunden. Eine Änderung dieser Zugangsdaten macht alte Sessions unmittelbar mit dem Speichern ungültig; ein gesonderter Widerrufsschritt ist dafür nicht nötig. Die feste Laufzeit beträgt standardmäßig eine Stunde; ein Neustart verlängert sie nicht und beendet bestehende Datenbank-Sessions nicht. Beim In-Memory-Adapter gehen Sessions zusammen mit der übrigen Datenbank beim Neustart verloren.
+                Die Session erlaubt Serverzugriffe, entschlüsselt aber keine Videos. Der Server speichert nur einen Hash ihrer Kennung in der konfigurierten Datenbank. Bei regulären geschützten Anfragen prüft er Ablaufzeit und Widerrufsversion in der Datenbank und lädt das aktuelle Konto samt Rollen. Dateiübertragungen verwenden nach einer solchen Startprüfung eine begrenzte, an diese Session gebundene Freigabe im Server-Arbeitsspeicher. Die gespeicherte Session-Version ist zusätzlich an den aktuellen Benutzernamen und den gespeicherten Passwortnachweis gebunden. Eine Änderung dieser Zugangsdaten macht alte Sessions unmittelbar mit dem Speichern ungültig; ein gesonderter Widerrufsschritt ist dafür nicht nötig. Die Inaktivitätsfrist beträgt standardmäßig eine Stunde und ist konfigurierbar. Beim Login beginnt sie erstmals; reguläre authentifizierte API-Anfragen und die Session-Abfrage starten sie erneut, auch Upload-/Download-Start, Upload-Abschluss und Submit. Öffentliche Dateien und Bootstrap verlängern sie nicht. Bei regelmäßiger Aktivität gibt es keine zusätzliche absolute Höchstlaufzeit. Ein Neustart allein verlängert sie ebenfalls nicht und beendet bestehende Datenbank-Sessions nicht. Beim In-Memory-Adapter gehen Sessions zusammen mit der übrigen Datenbank beim Neustart verloren.
               </p>
               <p>
                 Gegen fremd ausgelöste Änderungen schützt ein <strong>CSRF-Token</strong>: Vor der Anmeldung lädt der Browser eine kurzlebige Challenge, danach einen an seine Session gebundenen Wert. Jede schreibende Anfrage muss ihn in einem eigenen Header mitsenden, auch Login, Logout und Upload-Pakete. Der Server lehnt fremde Origins und als Cross-Site gekennzeichnete Änderungen zusätzlich ab. Das CSRF-Token ist kein Zugangsschlüssel und wird nur im Arbeitsspeicher gehalten.
               </p>
               <p>
                 „Abmelden“ widerruft diese Session. „Überall abmelden“ widerruft alle bisherigen Sessions deines Kontos, einschließlich der aktuellen. Beim Kontolöschen werden ebenfalls alle Sessions widerrufen. Dafür verwendet der Server eine atomar gespeicherte Widerrufsversion; bei DynamoDB werden Session und Version direkt und stark konsistent gelesen. Ein bereits laufender Vorgang kann noch abgeschlossen werden. Bereits bekannte Archivschlüssel oder gespeicherte Dateien werden durch Abmelden nicht zurückgerufen.
+              </p>
+              <p>
+                Eine Übertragungsfreigabe gilt nur für die konkrete Session, das Video und den Upload oder Download. Folgepakete benötigen weiterhin das Session-Cookie; Upload-Pakete zusätzlich den CSRF-Nachweis. Der Server prüft die aktuelle Session-Ablaufzeit bei jedem Paket im Arbeitsspeicher, ohne die Datenbank erneut zu lesen oder zu schreiben. Upload-Pakete und Download-Range-Anfragen verlängern die Frist nicht. Eine reguläre authentifizierte Anfrage verlängert die Ablaufzeit atomar in der Datenbank und übernimmt sie in das Cookie und bestehende Übertragungsfreigaben derselben Session. Fehlende oder bereits abgelaufene Sessions werden nicht wiederhergestellt. Abmelden, überall abmelden, Kontolöschung, Änderungen von Zugangsdaten oder der Editor-Rolle sowie Löschen oder Ersetzen der Videodateien invalidieren betroffene Freigaben im laufenden Prozess. Änderungen der Admin- oder Moderator-Rolle lassen Übertragungsfreigaben bestehen; reguläre API-Anfragen prüfen weiterhin die aktuellen Rollen. Bereits angenommene Vorgänge und bereits geladene Daten können dadurch nicht zurückgerufen werden. Der eigentliche Submit prüft die Berechtigung erneut über die Datenbank.
+              </p>
+              <p>
+                Diese Freigaben sind für einen einzelnen Serverprozess ausgelegt. Nach einem Neustart muss eine Übertragung neu initialisiert werden; die Datenbank-Session kann weiterhin gültig sein. Änderungen durch andere Prozesse oder direkt an der Datenbank werden nicht automatisch an bestehende Freigaben weitergegeben. Mehrere Serverprozesse benötigen dafür zusätzliche Koordination.
               </p>
               <table>
                 <thead>
@@ -621,7 +627,7 @@
                 Der letzte Abschnitt kann kürzer sein.
               </p>
               <p>
-                Videos und Vorschaubilder werden in einem separaten Browser-Worker abschnittsweise verschlüsselt. Der Browser überträgt die verschlüsselten Bytes in Paketen von höchstens 4 MiB; während ein Paket übertragen wird, kann das nächste vorbereitet werden.
+                Videos und Vorschaubilder werden in einem separaten Browser-Worker abschnittsweise verschlüsselt. Der Browser überträgt die verschlüsselten Bytes in Paketen von höchstens 120 vollständigen verschlüsselten Chunks (knapp 4 MiB); der erste enthält zusätzlich den verpackten Dateischlüssel und entsprechend weniger Chunks. Chunk-Grenzen bleiben erhalten; der letzte Chunk kann kürzer sein. Während ein Paket übertragen wird, kann das nächste vorbereitet werden.
                 Es wird keine vollständige verschlüsselte Dateikopie im Browser-Arbeitsspeicher gesammelt und keine zusätzliche Klartextdatei angelegt. Die angekündigte verschlüsselte Dateigröße wird vor der Verschlüsselung gegen die Serverlimits geprüft.
                 Erst nach vollständigem Eingang gibt der Server die Dateien für den anschließenden Submit frei. Die Upload-Anzeige zählt vom Server bestätigte Bytes. Diese Bestätigung ersetzt keine kryptografische Prüfung: Der Server besitzt die Dateischlüssel nicht; die GCM-Tags prüft der Browser beim Entschlüsseln.
                 Wiederholte Pakete müssen an derselben Position dieselben Bytes enthalten. Abgebrochene Uploads werden nach Möglichkeit entfernt; zurückgelassene temporäre Dateien werden serverseitig nach 24 Stunden anhand ihrer letzten Statusänderung bereinigt.
@@ -743,12 +749,12 @@
               <h2 id="de-limits-title">10 · Auf deinem Gerät: Schutz und Grenzen</h2>
               <h3>Entsperren und Offline-Nutzung</h3>
               <p>
-                Nach jedem Neuladen entsperrt dein Passwort die Archivschlüssel lokal. Passwort und offene Schlüssel werden von der Anwendung nicht dauerhaft gespeichert. In localStorage liegen nur die öffentliche Session-Ablaufzeit, die öffentliche
+                Nach jedem Neuladen entsperrt dein Passwort die Archivschlüssel lokal. Passwort und offene Schlüssel werden von der Anwendung nicht dauerhaft gespeichert. In localStorage liegen nur die öffentliche Session-Ablaufzeit mit einer nicht zur Anmeldung nutzbaren Session-Markierung, die öffentliche
                 Anwendungskonfiguration und das Kontoprofil mit verpackten Schlüsseln.
               </p>
               <p>
                 Im Offline-Katalog bleiben Titel und Beschreibung verschlüsselt; die übrigen Metadaten stehen im Klartext. Geladene Vorschaubilder werden verschlüsselt gespeichert. Die Daten sind nach Instanz-Salt und Konto getrennt.
-                Offline-Entsperren benötigt ein gespeichertes Profil und eine lokal noch nicht abgelaufene Session-Ablaufzeit. Ein offline befindliches Gerät erfährt einen serverseitigen Widerruf erst bei erneuter Verbindung; diese lokale Anzeige ist keine Serverberechtigung. Das ist keine erneute Berechtigungsprüfung durch den Server. Videos und Kommentare werden online geladen; Videos werden nicht dauerhaft
+                Der Browser übernimmt erneuerte Ablaufzeiten aus Serverantworten. Eine öffentliche Markierung, abgeleitet als SHA-256-Hash des CSRF-Werts, unterscheidet eine Verlängerung von einer neuen Anmeldung in einem anderen Tab, ohne dort laufende Wiedergaben bei jeder Verlängerung zu sperren. Der CSRF-Wert selbst wird nicht dauerhaft gespeichert. Offline-Entsperren benötigt ein gespeichertes Profil und eine lokal noch nicht abgelaufene Session-Ablaufzeit. Ein offline befindliches Gerät erfährt einen serverseitigen Widerruf erst bei erneuter Verbindung; diese lokale Anzeige ist keine Serverberechtigung. Das ist keine erneute Berechtigungsprüfung durch den Server. Bei Wiedergabe und Download werden vollständige Krypto-Chunks in Blöcken von bis zu 120 Chunks geladen. Während der Browser einen Block entschlüsselt oder verarbeitet, darf genau ein weiterer verschlüsselter Block vorgeladen werden. Beim Abbruch wird das Vorausladen beendet. Videos und Kommentare werden online geladen; Videos werden nicht dauerhaft
                 offline gespeichert.
               </p>
               <p>
@@ -756,8 +762,10 @@
                 Konfiguration und das Kontoprofil mit verpackten Schlüsseln bleiben im Browserspeicher.
               </p>
               <p>
-                Ein Service Worker hält die lokalen App-Dateien offline verfügbar und vermittelt entschlüsselte Bereiche an den Player. Er bekommt keine dauerhafte Kopie der offenen Archivschlüssel. Die Seite muss für Wiedergabe und Download geöffnet
-                und entsperrt bleiben.
+                Ein Service Worker hält die lokalen App-Dateien offline verfügbar und vermittelt entschlüsselte Bereiche an den Player. Er bekommt keine dauerhafte Kopie der offenen Archivschlüssel. Für Wiedergabe und Downloads müssen die Videoansicht und der App-Tab geöffnet und entsperrt bleiben. Das Schließen der Videoansicht bricht deren laufenden Download ab und entfernt die Medienfreigabe samt Referenz auf den nur im Arbeitsspeicher gehaltenen Dateischlüssel. Auch das Öffnen einer neuen Videoansicht, Abmelden oder Sperren beendet den bisherigen Download.
+              </p>
+              <p>
+                Bei Download-Fehlern schreibt die App eine lokale Diagnose in die Browser-Konsole: Fehlerphase, technische Fehlerkategorie, einen bekannten Standard-Fehlertyp, gegebenenfalls den HTTP-Fehlerstatus sowie die zuletzt gemeldete und erwartete Anzahl der Klartextbytes. Derselbe Fehler wird pro Download nur einmal protokolliert; ein gewollter Abbruch erzeugt keinen solchen Fehlereintrag. Diese Diagnose enthält keine Schlüssel, Zugangsdaten, Video- oder Dateinamen, URLs, Datei- oder Antwortinhalte und keine ursprünglichen Exception-Texte oder Stacktraces.
               </p>
               <h3>Schutz vor eingeschleustem Anwendungscode</h3>
               <p>HttpOnly verhindert das Auslesen der Session-Kennung durch JavaScript. Eingeschleuster Code könnte trotzdem im Namen einer offenen Session handeln oder Passwort und entschlüsselte Inhalte abgreifen. Cookies und CSRF-Schutz ersetzen daher keinen Schutz vor XSS und manipuliertem Anwendungscode.</p>
@@ -1035,13 +1043,19 @@
                 After successful sign-in, your browser receives a random 256-bit session identifier. It exists only in an <strong>HttpOnly cookie</strong>, which JavaScript cannot read. The cookie is bound to this host, covers the application and uses <code>Secure</code> and <code>SameSite=Strict</code>. Normal operation requires HTTPS. An explicitly enabled development option allows cookies without Secure only over local loopback connections outside production mode.
               </p>
               <p>
-                The session permits server access but does not decrypt videos. The server stores only a hash of its identifier in the configured database. Every protected request checks expiry and revocation version and loads the current account and roles. The stored session version is also bound to the current username and stored password proof. Changing these credentials invalidates old sessions as soon as the update is saved, without a separate revocation step. The fixed lifetime defaults to one hour; a restart neither extends it nor ends existing database sessions. With the in-memory adapter, sessions disappear together with the rest of the database on restart.
+                The session permits server access but does not decrypt videos. The server stores only a hash of its identifier in the configured database. Regular protected requests check expiry and revocation version in the database and load the current account and roles. After this initial check, file transfers use a scoped authorization held in server memory and bound to that session. The stored session version is also bound to the current username and stored password proof. Changing these credentials invalidates old sessions as soon as the update is saved, without a separate revocation step. The configurable inactivity period defaults to one hour. Login sets its initial deadline; regular authenticated API requests and the session query restart it, including upload/download initialization, upload completion and submit. Public files and bootstrap do not extend it. Continued activity has no additional absolute lifetime limit. A restart alone neither extends it nor ends existing database sessions. With the in-memory adapter, sessions disappear together with the rest of the database on restart.
               </p>
               <p>
                 A <strong>CSRF token</strong> protects against changes triggered by another site. Before sign-in, the browser loads a short-lived challenge; afterwards, it uses a value bound to its session. Every write must include this value in a separate header, including login, logout and upload packets. The server also rejects foreign origins and changes marked cross-site. The CSRF token is not an access credential and is kept only in memory.
               </p>
               <p>
                 “Sign out” revokes this session. “Sign out everywhere” revokes every existing session for your account, including this one. Deleting an account also revokes all its sessions. The server uses an atomically stored revocation version; DynamoDB reads sessions and versions directly with strong consistency. An operation already in progress may still finish. Signing out cannot revoke archive keys already known or files already saved.
+              </p>
+              <p>
+                A transfer authorization applies only to the specific session, video and upload or download. Subsequent packets still require the session cookie; upload packets also require CSRF proof. The server checks the current session expiry in memory for every packet without reading or writing the database again. Upload packets and download range requests do not extend the deadline. A regular authenticated request atomically renews the database deadline and updates the cookie and existing transfer authorizations for that session. Missing or already expired sessions are not recreated. Signing out, signing out everywhere, account deletion, credential or editor-role changes, and deleting or replacing video files invalidate affected authorizations in the running process. Admin or moderator role changes preserve transfer authorizations; regular API requests still check current roles. Operations already accepted and data already loaded cannot be recalled. The actual submit checks authorization through the database again.
+              </p>
+              <p>
+                These authorizations are designed for a single server process. After a restart, a transfer must be initialized again; the database session may remain valid. Changes made by other processes or directly in the database are not automatically propagated to existing authorizations. Multiple server processes require additional coordination.
               </p>
               <table>
                 <thead>
@@ -1119,7 +1133,7 @@
               <h2 id="en-files-title">07 · How videos and thumbnails are encrypted</h2>
               <p>For each file, the browser generates a fresh file key and wraps it with the shared encryption key. File contents are encrypted with AES-256-GCM in chunks of <strong>34 KiB of plaintext</strong>. The last chunk may be shorter.</p>
               <p>
-                Videos and thumbnails are encrypted incrementally in a dedicated browser worker. The browser transfers encrypted bytes in packets of at most 4 MiB; while one packet is being uploaded, the next can be prepared.
+                Videos and thumbnails are encrypted incrementally in a dedicated browser worker. The browser transfers encrypted bytes in packets of at most 120 complete encrypted chunks (just under 4 MiB); the first also contains the wrapped file key and correspondingly fewer chunks. Chunk boundaries are preserved; the final chunk may be shorter. While one packet is being uploaded, the next can be prepared.
                 The browser does not accumulate a complete encrypted file in memory or create an additional plaintext file. The declared encrypted file size is checked against server limits before encryption starts.
                 Files become available for the subsequent submit only after the server has received them completely. Upload progress counts bytes acknowledged by the server. This acknowledgement is not a cryptographic check: the server does not possess the file keys; the browser verifies GCM tags during decryption.
                 Repeated packets must contain identical bytes at the same position. Aborted uploads are removed when possible; abandoned temporary files are cleaned up server-side after 24 hours based on their last status change.
@@ -1231,20 +1245,22 @@
               <h2 id="en-limits-title">10 · On your device: protection and limits</h2>
               <h3>Unlocking and offline use</h3>
               <p>
-                After each reload, your password unlocks the archive keys locally. The application does not persist your password or unwrapped keys. localStorage holds only the public session expiry time, public application configuration and account profile with
+                After each reload, your password unlocks the archive keys locally. The application does not persist your password or unwrapped keys. localStorage holds only the public session expiry time with a session marker that cannot be used to sign in, public application configuration and account profile with
                 wrapped keys.
               </p>
               <p>
-                Titles and descriptions remain encrypted in the offline catalog; other metadata is plaintext. Loaded thumbnails are stored encrypted. Data is separated by instance salt and account. Offline unlocking needs a stored profile and a session expiry time
-                that has not elapsed locally. An offline device learns about server-side revocation only upon reconnecting; this local metadata does not grant server access. It is not a fresh permission check by the server. Videos and comments are loaded online; videos are not persistently stored offline.
+                Titles and descriptions remain encrypted in the offline catalog; other metadata is plaintext. Loaded thumbnails are stored encrypted. Data is separated by instance salt and account. The browser records renewed deadlines from server responses. A public marker derived as a SHA-256 hash of the CSRF value distinguishes renewal from a new sign-in in another tab, so renewals do not lock playback in other tabs. The CSRF value itself is not persisted. Offline unlocking needs a stored profile and a session expiry time
+                that has not elapsed locally. An offline device learns about server-side revocation only upon reconnecting; this local metadata does not grant server access. It is not a fresh permission check by the server. Playback and downloads fetch complete crypto chunks in blocks of up to 120 chunks. While the browser decrypts or consumes one block, exactly one further encrypted block may be prefetched. Cancelling stops prefetching. Videos and comments are loaded online; videos are not persistently stored offline.
               </p>
               <p>
                 Successful sign-out revokes the server session, removes the cookie and local expiry metadata, and ends active media capabilities but retains encrypted offline data. “Clear offline data” removes this account’s catalog and thumbnails and signs you out. Public configuration and the profile containing
                 wrapped keys remain in browser storage.
               </p>
               <p>
-                A service worker makes local application assets available offline and passes decrypted ranges to the player. It does not receive a persistent copy of the unwrapped archive keys. The page must stay open and unlocked for playback and
-                downloads.
+                A service worker makes local application assets available offline and passes decrypted ranges to the player. It does not receive a persistent copy of the unwrapped archive keys. The video view and app tab must stay open and unlocked for playback and downloads. Closing the video view cancels its active download and removes the media capability, including its reference to the file key held only in memory. Opening another video view, signing out or locking also stops the previous download.
+              </p>
+              <p>
+                On download failures, the app writes a local diagnostic to the browser console: failure phase, technical error category, a recognized standard error type, the HTTP error status when available, and the last reported and expected plaintext byte counts. A failure is logged only once per download; intentional cancellation does not produce this error entry. These diagnostics contain no keys, credentials, video or file names, URLs, file or response contents, or original exception messages or stack traces.
               </p>
               <h3>Protection against injected application code</h3>
               <p>HttpOnly prevents JavaScript from reading the session credential. Injected code could still act through an open session or capture passwords and decrypted content. Cookies and CSRF protection therefore do not replace defenses against XSS and manipulated application code.</p>
