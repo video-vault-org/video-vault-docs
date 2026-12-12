@@ -17,10 +17,12 @@ Publish **only `dist/`**, which contains these static, independently readable pa
 |---------------------|---------------------|
 | `/de/`              | `/en/`              |
 | `/de/security.html` | `/en/security.html` |
+| `/de/imprint.html` | `/en/imprint.html` |
+| `/de/privacy.html` | `/en/privacy.html` |
 
 Each page contains its own language's complete text, localized title and description, canonical URL, reciprocal `hreflang` links and Open Graph metadata. Language selection uses ordinary links and works without JavaScript. The security page additionally preserves section anchors when switching languages. Pages do not redirect based on browser language.
 
-`dist/sitemap.xml` lists the four canonical pages; `dist/robots.txt` points crawlers to it. The Open Graph image is the existing VideoVault logo in `assets/og-logo-compact.png` (715 × 715 pixels, optimized PNG under 200 KB). The distinct image filename avoids reusing the previous image URL. Image URLs are absolute HTTPS URLs.
+`dist/sitemap.xml` lists the eight canonical pages; `dist/robots.txt` points crawlers to it. The Open Graph image is the existing VideoVault logo in `assets/og-logo-compact.png` (715 × 715 pixels, optimized PNG under 200 KB). The distinct image filename avoids reusing the previous image URL. Image URLs are absolute HTTPS URLs.
 
 For a local preview:
 
@@ -33,6 +35,7 @@ Open `http://localhost:8080/de/` or `http://localhost:8080/en/`. This simple ser
 ## Editing content
 
 - Edit `index.html` for the product presentation and `SECURITY-ARCHITECTURE.html` for the security architecture. Both remain bilingual, standalone source documents with their existing language switches.
+- Edit `IMPRINT-de.html`, `IMPRINT-en.html`, `PRIVACY-de.html` and `PRIVACY-en.html` for the language-specific legal notice and privacy policy. These source pages each contain one language and switch languages using ordinary links, including offline. These cover the documentation website and public demo, explicitly excluding the application as software and independently hosted instances. All published pages link to the localized legal pages in their footer.
 - Keep German and English content consistent. Preserve the source language containers used by the build.
 - Edit `styles.css` and `assets/` for shared styling and images.
 - SEO titles, descriptions and the production origin (`https://video-vault.de`) are defined in `scripts/build.mjs`. Update redirect domains too if the public domain changes.
@@ -73,3 +76,7 @@ The JSON defines permanent HTTP 301 redirects from `/` and `/index.html` to `/de
 Configure the custom domain `video-vault.de` and HTTPS in Amplify. If `www.video-vault.de` is attached too, the included domain rule permanently redirects it to the non-www domain while preserving paths. DNS and certificates must cover both names for that redirect to be reachable.
 
 After deployment, verify the redirects and publicly accessible `robots.txt`, `sitemap.xml` and `/assets/og-logo-compact.png`. You can then submit `https://video-vault.de/sitemap.xml` to Google Search Console. Search indexing and link-preview refreshes are controlled by the respective crawlers and are not immediate.
+
+## Maintaining the legal information
+
+The operator supplied the identity/contact details, Frankfurt (`eu-central-1`) hosting region, disabled operator-configurable access logs, mailbox.org external alias, and deletion of resolved email enquiries. Do not invent hosting retention periods or assert that all processing stays in Germany: Amplify uses a global CDN. Verify the AWS contracting entity, current data processing terms, international transfer safeguards and provider retention information for the actual account when reviewing the notice. Disabled access logs do not establish that AWS performs no operational or security processing. Update both languages if hosting, logging, email, tracking or demo storage changes. The privacy policy covers the static demo's language/theme storage and service-worker caches; do not copy it unchanged into independently hosted application instances.

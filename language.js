@@ -2,20 +2,19 @@ const changeLanguage = function (language) {
   const selected = language === "en" ? "en" : "de";
   document.documentElement.lang = selected;
   document.title =
-    selected === "en"
-      ? "VideoVault · Your videos. Your memories."
-      : "VideoVault · Eure Videos. Eure Erinnerungen.";
+    document.querySelector(`[data-content-language="${selected}"]`)?.dataset.title ??
+    (selected === "en" ? "VideoVault · Your videos. Your memories." : "VideoVault · Eure Videos. Eure Erinnerungen.");
   document.querySelectorAll("[data-content-language]").forEach((content) => {
     content.hidden = content.dataset.contentLanguage !== selected;
   });
   document.querySelectorAll("[data-language]").forEach((button) => {
-    button.setAttribute(
-      "aria-pressed",
-      String(button.dataset.language === selected),
-    );
+    button.setAttribute("aria-pressed", String(button.dataset.language === selected));
   });
-  document.querySelector("[data-footer-security]").textContent =
-    selected === "en" ? "Security architecture" : "Sicherheitsarchitektur";
+  document.querySelector("[data-footer-security]").textContent = selected === "en" ? "Security architecture" : "Sicherheitsarchitektur";
+  document.querySelector("[data-footer-imprint]").textContent = selected === "en" ? "Legal notice" : "Impressum";
+  document.querySelector("[data-footer-privacy]").textContent = selected === "en" ? "Privacy" : "Datenschutz";
+  document.querySelector("[data-footer-imprint]").setAttribute("href", `IMPRINT-${selected}.html`);
+  document.querySelector("[data-footer-privacy]").setAttribute("href", `PRIVACY-${selected}.html`);
   try {
     localStorage.setItem("video-vault-docs-language", selected);
   } catch {
@@ -23,9 +22,7 @@ const changeLanguage = function (language) {
   }
 };
 
-let initialLanguage = navigator.language.toLowerCase().startsWith("de")
-  ? "de"
-  : "en";
+let initialLanguage = navigator.language.toLowerCase().startsWith("de") ? "de" : "en";
 try {
   const saved = localStorage.getItem("video-vault-docs-language");
   if (saved === "de" || saved === "en") initialLanguage = saved;
@@ -33,10 +30,10 @@ try {
   // Fall back to the browser language.
 }
 
+if (location.hash === "#en" || location.hash === "#de") initialLanguage = location.hash.slice(1);
+
 changeLanguage(initialLanguage);
 
 document.querySelectorAll("[data-language]").forEach((button) => {
-  button.addEventListener("click", () =>
-    changeLanguage(button.dataset.language),
-  );
+  button.addEventListener("click", () => changeLanguage(button.dataset.language));
 });
