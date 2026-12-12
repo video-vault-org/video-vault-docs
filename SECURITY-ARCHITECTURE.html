@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="VideoVault security architecture: end-to-end encryption, key management, authentication and integrity. Deutsch / English." />
     <title>VideoVault · Sicherheitsarchitektur</title>
+    <link rel="alternate" type="application/rss+xml" title="VideoVault – Sicherheits- und Versionshinweise" href="https://video-vault.de/rss-de.xml" hreflang="de" />
+    <link rel="alternate" type="application/rss+xml" title="VideoVault – Security and release updates" href="https://video-vault.de/rss-en.xml" hreflang="en" />
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -357,7 +359,7 @@
             <a href="#de-overview">01 · Was VideoVault schützt</a><a href="#de-keys">02 · Welche Schlüssel welche Aufgabe haben</a><a href="#de-bootstrap">03 · Passwort, Salt und Login-Nachweis</a
             ><a href="#de-envelope">04 · Wie dein Konto die Archivschlüssel schützt</a><a href="#de-login">05 · Anmeldung und Berechtigungen</a><a href="#de-lifecycle">06 · Einladungen und Änderungen am Konto</a
             ><a href="#de-files">07 · Wie Videos und Vorschaubilder verschlüsselt werden</a><a href="#de-text">08 · Titel, Beschreibungen und Kommentare</a><a href="#de-metadata">09 · Integrität, sichtbare Daten und Löschmarkierungen</a
-            ><a href="#de-limits">10 · Auf deinem Gerät: Schutz und Grenzen</a><a href="#de-quantum">11 · Quantencomputer und Langzeitschutz</a><a href="#de-references">12 · Begriffe und Verfahren zum Nachschlagen</a>
+            ><a href="#de-limits">10 · Auf deinem Gerät: Schutz und Grenzen</a><a href="#de-feed">11 · Kryptografische Risiken und Empfehlungen</a><a href="#de-references">12 · Begriffe und Verfahren zum Nachschlagen</a>
           </nav>
           <article>
             <section id="de-overview" aria-labelledby="de-overview-title">
@@ -835,63 +837,27 @@
                 vertrauenswürdigen Umgebung liegen.
               </p>
             </section>
-            <section id="de-quantum" aria-labelledby="de-quantum-title">
-              <h2 id="de-quantum-title">11 · Quantencomputer und Langzeitschutz</h2>
-              <p>
-                Familienvideos sollen möglicherweise über Jahrzehnte privat bleiben. Deshalb ist auch die Frage wichtig, ob heute gespeicherte Daten später noch geschützt sind. Ein hinreichend leistungsfähiger Quantencomputer könnte insbesondere RSA und die heute verbreiteten Verfahren mit elliptischen Kurven angreifen. Wann solche Computer verfügbar werden, ist ungewiss. „Post-Quantum“ bezeichnet Verfahren, die auch solchen Angriffen widerstehen sollen.
-              </p>
-              <p>
-                <strong>VideoVault bietet keine geprüfte Post-Quantum-Gesamtlösung.</strong> Seine Archivverschlüsselung verwendet symmetrische Verfahren mit 256-Bit-Schlüsseln. Die Anwendung implementiert keinen eigenen Post-Quantum-Schlüsselaustausch und erzwingt keine quantenresistente HTTPS-Verbindung; der Transportschutz hängt von Browser und vorgeschaltetem Proxy ab.
-              </p>
-              <h3>Wie die vorhandenen Schutzschichten einzuordnen sind</h3>
-              <table>
-                <thead>
-                  <tr><th scope="col">Schutzschicht</th><th scope="col">Einschätzung</th></tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Archiv- und Dateischlüssel</td>
-                    <td>AES-256-GCM und AES-256-KW verwenden zufällige 256-Bit-Schlüssel statt RSA oder elliptischer Kurven. Grovers Quantenalgorithmus beschleunigt grundsätzlich die Schlüsselsuche; daraus folgt kein unmittelbarer praktischer Bruch von AES-256. Unter idealisierten Annahmen entspricht die Suche ungefähr 2<sup>128</sup> Schritten. Das ist keine Garantie für das gesamte Protokoll; insbesondere lassen sich daraus nicht pauschal dieselben Sicherheitswerte für GCM-Tags, Key-Wrap-Prüfwerte oder HMACs ableiten.</td>
-                  </tr>
-                  <tr>
-                    <td>Passwortschutz der Archivschlüssel</td>
-                    <td>Argon2id und der serverseitige scrypt-Prüfwert verteuern das Raten, machen ein schwaches Passwort aber nicht stark. Die 32-Byte-Ausgabe von Argon2id enthält nicht automatisch 256 Bit Passwortentropie. Kopierte userKeys erlauben weiterhin Offline-Versuche; eine quantenbezogene Sicherheitsgarantie für diese Passwortableitung besteht nicht.</td>
-                  </tr>
-                  <tr>
-                    <td>HTTPS und Herkunft des Anwendungscodes</td>
-                    <td>Klassischer TLS-Schlüsselaustausch und klassische Zertifikatssignaturen sind gesondert zu betrachten. Hybrides Post-Quantum-TLS kann den Verbindungsaufbau verbessern, macht aber klassische Zertifikatssignaturen nicht automatisch quantenresistent. HTTPS, TLS 1.3 oder ein AES-256-Verbindungsschlüssel allein beweisen keinen Post-Quantum-Schutz.</td>
-                  </tr>
-                </tbody>
-              </table>
-              <h3>Heute aufzeichnen, später entschlüsseln</h3>
-              <p>
-                Bei „Harvest now, decrypt later“ werden verschlüsselte Verbindungen heute aufgezeichnet, um sie später zu entschlüsseln. Wird nur die äußere HTTPS-Schicht gebrochen, bleiben VideoVaults Ende-zu-Ende-verschlüsselte Inhalte und verpackte Archivschlüssel zusätzlich geschützt. Sichtbare Metadaten und übertragene Login-Nachweise können jedoch offengelegt werden. Ein solcher Nachweis erlaubt bei unveränderten Zugangsdaten eine Anmeldung, allein aber keine Entschlüsselung des Archivs. Auch die klassische Vorwärtsgeheimhaltung von TLS schützt nicht automatisch vor einem späteren Quantenangriff auf den aufgezeichneten Schlüsselaustausch.
-              </p>
-              <h3>P-256 und die Wahl des Zertifikatsschlüssels</h3>
-              <p>
-                <strong>Einordnung vom 11. Dezember 2026:</strong> Zu P-256 gibt es Berichte über neue kryptografische Schwächen. Bruce Schneier berichtet von einem Bruch aus nicht öffentlich beschriebenen Quellen; ein praktisch durchführbarer Komplettbruch ist damit nicht öffentlich belegt. „Gebrochen“ kann in der Kryptografie auch bedeuten, dass ein Verfahren weniger Sicherheit bietet als erwartet. Diese Meldungen sind von der langfristigen Bedrohung durch Quantencomputer zu unterscheiden. <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Einordnung von Bruce Schneier</a>.
-              </p>
-              <p>
-                <strong>Für ECDSA-Zertifikate P-384 ausdrücklich auswählen.</strong> Das entspricht der <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Empfehlung von Let’s Encrypt</a>. Bei Caddy im vorhandenen globalen Block am Anfang der Caddyfile <code>key_type p384</code> ergänzen; auf einen versionsabhängigen Standard sollte man sich dafür nicht verlassen. Ein eigener globaler Block sieht so aus:
-              </p>
-              <pre><code>{
-    key_type p384
-}</code></pre>
-              <p>
-                Diese <a href="https://caddyserver.com/docs/caddyfile/options#key-type">Caddy-Einstellung</a> bestimmt den eigenen Schlüssel für neu erzeugte Zertifikate. Bereits ausgestellte Zertifikate werden dadurch nicht garantiert sofort ersetzt; nach Erneuerung oder gezielter Neuausstellung den tatsächlich ausgelieferten öffentlichen Schlüssel auf P-384 prüfen. Die Signaturen und Schlüssel der ausstellenden Zertifizierungsstellen werden dadurch nicht umgestellt. VideoVault selbst konfiguriert den vorgeschalteten Proxy nicht.
-              </p>
-              <p>
-                <strong>P-384 ist ebenfalls keine Post-Quantum-Kryptografie.</strong> Zertifikatsschlüssel dienen der Authentisierung des Servers; für den Schutz aufgezeichneter Verbindungen ist zusätzlich der ausgehandelte Schlüsselaustausch entscheidend. Ein kompromittierter Zertifikatsschlüssel könnte aktive Angriffe und die Auslieferung manipulierten Anwendungscodes ermöglichen. Die Ende-zu-Ende-Verschlüsselung ersetzt deshalb keinen sicheren HTTPS-Zugang.
-              </p>
-              <h3>Empfehlungen für Nutzung und Betrieb</h3>
+            <section id="de-feed" aria-labelledby="de-quantum-title">
+              <h2 id="de-quantum-title">11 · Kryptografische Risiken und Empfehlungen</h2>
               <ul>
-                <li><strong>Alle Konten brauchen starke, einzigartige Passwörter:</strong> Verwende möglichst lange, zufällig erzeugte Passwörter oder zufällig zusammengestellte Passphrasen aus einem Passwortmanager. Die Mindestregel der Anwendung ist kein Nachweis für langfristige oder quantenresistente Sicherheit. Da alle Konten dieselben Archivschlüssel besitzen, kann ein schwach geschützter userKey das gesamte gemeinsame Archiv gefährden.</li>
-                <li><strong>Browser und Server aktuell halten:</strong> Aktualisiere auch Betriebssystem, Proxy und dessen TLS-Implementierung. Bevorzuge einen von den beteiligten Produkten unterstützten hybriden TLS-1.3-Schlüsselaustausch, etwa X25519MLKEM768, und prüfe die tatsächlich ausgehandelte Gruppe. Ein Rückfall auf klassischen Schlüsselaustausch bietet diesen zusätzlichen Schutz nicht. HTTP/2 kann solches TLS ebenfalls verwenden; HTTP/3 ist dafür keine Voraussetzung.</li>
-                <li><strong>Passwortwechsel und Sicherungen richtig einordnen:</strong> Ein Passwortwechsel verpackt dieselben Archivschlüssel neu. Er schützt keine bereits kopierte alte Schlüsselverpackung rückwirkend. Alte Datenbank- und Browsersicherungen enthalten deshalb weiterhin mögliche Angriffsziele und brauchen ebenfalls Zugriffsschutz. VideoVault rotiert die gemeinsamen Archivschlüssel nicht automatisch.</li>
-                <li><strong>Langfristig nachprüfen:</strong> Für besonders sensible, lange aufzubewahrende Inhalte die Entwicklung und die Empfehlungen von Fachstellen regelmäßig neu bewerten. Eigene Krypto-Kombinationen vermeiden. Eine spätere Änderung des Archivverfahrens oder eine Neuverschlüsselung müsste im Client umgesetzt werden; sie ist keine vorhandene automatische Post-Quantum-Migration und kann bereits abgeflossene Daten nicht zurückholen.</li>
+                <li>
+                  <h3>HTTPS mit ML-KEM und P-384 absichern</h3>
+                  <p>
+                    Stand Dezember 2026 gibt es Berichte über mögliche neue Schwächen klassischer asymmetrischer Verfahren, insbesondere P-256; ein praktisch nutzbarer Komplettbruch ist anhand öffentlich verfügbarer Details nicht belegt. Für den Transportschutz empfiehlt sich die Umstellung auf aktuell empfohlene Verfahren und deren regelmäßige Neubewertung.
+                  </p>
+                  <p>
+                    VideoVault verwendet für seine eigene Ende-zu-Ende-Verschlüsselung und Integritätsprüfung symmetrische Verfahren; HTTPS und Zertifikate hängen von Browser und vorgeschaltetem Proxy ab.
+                  </p>
+                  <p>
+                    Für HTTPS empfehlen wir hybriden ML-KEM-Schlüsselaustausch wie <code>X25519MLKEM768</code> sowie ECDSA-Zertifikate mit eigenem P-384-Schlüssel; P-384 ist dabei kein Post-Quantum-Signaturverfahren. Konfigurationsbeispiele für Caddy, nginx und Traefik, Schritte zur Zertifikatsneuausstellung und Prüfungen beschreibt die <a href="https://gist.github.com/johanna-herrmann/a06130bec8c85b408bd4b3468a1a12c2">Anleitung zu ML-KEM und P-384</a>.
+                  </p>
+                  <p>
+                    Quellen: <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: Einordnung der aktuellen Berichte</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: Empfehlungen zu Zertifikatsschlüsseln</a> sowie <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS und Post-Quantum-Schlüsselaustausch</a>.
+                  </p>
+                </li>
               </ul>
               <p>
-                Grundlagen und Empfehlungen: <a href="https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography">NIST: Post-Quantum und langfristige Vertraulichkeit</a>, <a href="https://csrc.nist.gov/projects/post-quantum-cryptography/faqs">NIST: AES und Grovers Algorithmus</a> sowie <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS und Post-Quantum-Schlüsselaustausch</a>.
+                Sicherheit und Kryptografie entwickeln sich ständig weiter. Wir empfehlen, auf dem Laufenden zu bleiben: Abonniere den <a href="rss-de.xml">RSS-Feed für Sicherheits- und Versionshinweise</a>, um wichtige neue Versionen sowie neue oder geänderte Empfehlungen zum Betrieb zu erhalten.
               </p>
             </section>
             <section id="de-references" aria-labelledby="de-references-title">
@@ -951,7 +917,7 @@
             <a href="#en-overview">01 · What VideoVault protects</a><a href="#en-keys">02 · The purpose of each key</a><a href="#en-bootstrap">03 · Passwords, salts and sign-in proof</a
             ><a href="#en-envelope">04 · How your account protects the archive keys</a><a href="#en-login">05 · Sign-in and permissions</a><a href="#en-lifecycle">06 · Invitations and account changes</a
             ><a href="#en-files">07 · How videos and thumbnails are encrypted</a><a href="#en-text">08 · Titles, descriptions and comments</a><a href="#en-metadata">09 · Integrity, visible data and deletion markers</a
-            ><a href="#en-limits">10 · On your device: protection and limits</a><a href="#en-quantum">11 · Quantum computers and long-term protection</a><a href="#en-references">12 · Terms and algorithms at a glance</a>
+            ><a href="#en-limits">10 · On your device: protection and limits</a><a href="#en-feed">11 · Cryptographic risks and recommendations</a><a href="#en-references">12 · Terms and algorithms at a glance</a>
           </nav>
           <article>
             <section id="en-overview" aria-labelledby="en-overview-title">
@@ -1392,63 +1358,27 @@
                 code. In a container deployment, HTTPS terminates at an upstream proxy. The connection from the proxy to the backend uses HTTP and must stay within a trusted environment.
               </p>
             </section>
-            <section id="en-quantum" aria-labelledby="en-quantum-title">
-              <h2 id="en-quantum-title">11 · Quantum computers and long-term protection</h2>
-              <p>
-                Family videos may need to remain private for decades. It is therefore worth asking whether data stored today will still be protected in the future. A sufficiently capable quantum computer could attack RSA and widely used elliptic-curve algorithms in particular. When such computers will become available is uncertain. “Post-quantum” describes algorithms intended to withstand those attacks too.
-              </p>
-              <p>
-                <strong>VideoVault does not provide independently assessed post-quantum protection for the whole system.</strong> Its archive encryption uses symmetric algorithms with 256-bit keys. The application does not implement its own post-quantum key exchange or enforce quantum-resistant HTTPS; transport protection depends on the browser and upstream proxy.
-              </p>
-              <h3>Assessing the existing protection layers</h3>
-              <table>
-                <thead>
-                  <tr><th scope="col">Protection layer</th><th scope="col">Assessment</th></tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Archive and file keys</td>
-                    <td>AES-256-GCM and AES-256-KW use random 256-bit keys rather than RSA or elliptic curves. Grover’s quantum algorithm can accelerate key search in principle; this does not imply an immediate practical break of AES-256. Under idealized assumptions, the search takes roughly 2<sup>128</sup> steps. This is not a guarantee for the whole protocol; in particular, it does not establish the same security level for GCM tags, key-wrap integrity checks or HMACs.</td>
-                  </tr>
-                  <tr>
-                    <td>Password protection of archive keys</td>
-                    <td>Argon2id and the server-side scrypt verifier make guessing more expensive, but cannot turn a weak password into a strong one. Argon2id’s 32-byte output does not automatically contain 256 bits of password entropy. Copied userKeys still allow offline guessing; this password derivation has no guaranteed quantum security level.</td>
-                  </tr>
-                  <tr>
-                    <td>HTTPS and application-code authenticity</td>
-                    <td>Traditional TLS key exchange and traditional certificate signatures need separate consideration. Hybrid post-quantum TLS can improve connection establishment, but does not automatically make traditional certificate signatures quantum-resistant. HTTPS, TLS 1.3 or an AES-256 connection key alone do not prove post-quantum protection.</td>
-                  </tr>
-                </tbody>
-              </table>
-              <h3>Harvest now, decrypt later</h3>
-              <p>
-                This attack records encrypted connections today with the aim of decrypting them later. If only the outer HTTPS layer is broken, VideoVault’s end-to-end encrypted content and wrapped archive keys retain their additional protection. Visible metadata and transmitted sign-in proofs may nevertheless be exposed. With unchanged credentials, such a proof allows signing in, but does not by itself decrypt the archive. Traditional TLS forward secrecy does not automatically protect against a later quantum attack on the recorded key exchange either.
-              </p>
-              <h3>P-256 and the choice of certificate key</h3>
-              <p>
-                <strong>Assessment as of December 11, 2026:</strong> Reports describe new cryptographic weaknesses affecting P-256. Bruce Schneier reports a break based on sources whose technical details are not public; this does not publicly establish a practical complete break. In cryptography, “broken” can also mean that an algorithm offers less security than expected. These reports need to be distinguished from the long-term threat posed by quantum computers. <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier’s assessment</a>.
-              </p>
-              <p>
-                <strong>Explicitly select P-384 for ECDSA certificates.</strong> This follows <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt’s recommendation</a>. With Caddy, add <code>key_type p384</code> to the existing global block at the beginning of the Caddyfile rather than relying on a version-dependent default. A standalone global block looks like this:
-              </p>
-              <pre><code>{
-    key_type p384
-}</code></pre>
-              <p>
-                This <a href="https://caddyserver.com/docs/caddyfile/options#key-type">Caddy setting</a> selects the server’s own key for newly generated certificates. It does not guarantee immediate replacement of existing certificates; after renewal or deliberate reissuance, check that the public key actually served uses P-384. It does not change the signatures or keys of the issuing certificate authorities. VideoVault itself does not configure the upstream proxy.
-              </p>
-              <p>
-                <strong>P-384 is not post-quantum cryptography either.</strong> Certificate keys authenticate the server; protecting recorded connections additionally depends on the negotiated key exchange. A compromised certificate key could enable active attacks and the delivery of modified application code. End-to-end encryption therefore does not replace secure HTTPS access.
-              </p>
-              <h3>Recommendations for users and operators</h3>
+            <section id="en-feed" aria-labelledby="en-quantum-title">
+              <h2 id="en-quantum-title">11 · Cryptographic risks and recommendations</h2>
               <ul>
-                <li><strong>Every account needs a strong, unique password:</strong> Prefer long, randomly generated passwords or randomly assembled passphrases from a password manager. The application’s minimum password rule is not proof of long-term or quantum-resistant security. Because all accounts share the same archive keys, a weakly protected userKey can put the entire shared archive at risk.</li>
-                <li><strong>Keep browsers and servers up to date:</strong> Update the operating system, proxy and its TLS implementation too. Prefer a hybrid TLS 1.3 key exchange supported by both endpoints, such as X25519MLKEM768, and check the group actually negotiated. Falling back to traditional key exchange does not provide that extra protection. HTTP/2 can use this TLS too; HTTP/3 is not required.</li>
-                <li><strong>Understand password changes and backups:</strong> A password change rewraps the same archive keys. It does not retroactively protect a previously copied old key wrapping. Old database and browser backups therefore remain potential attack targets and need access protection too. VideoVault does not automatically rotate shared archive keys.</li>
-                <li><strong>Reassess long-term protection:</strong> For particularly sensitive content kept for many years, regularly review developments and specialist guidance. Avoid custom cryptographic combinations. A future change to archive encryption or re-encryption would need client-side implementation; it is not an existing automatic post-quantum migration and cannot retrieve data that has already escaped.</li>
+                <li>
+                  <h3>Protecting HTTPS with ML-KEM and P-384</h3>
+                  <p>
+                    As of December 2026, reports describe possible new weaknesses in traditional asymmetric algorithms, particularly P-256; publicly available details do not establish a practical complete break. Transport protection should move to currently recommended algorithms and be reassessed regularly.
+                  </p>
+                  <p>
+                    VideoVault uses symmetric algorithms for its own end-to-end encryption and integrity checks; HTTPS and certificates depend on the browser and upstream proxy.
+                  </p>
+                  <p>
+                    For HTTPS, we recommend hybrid ML-KEM key exchange such as <code>X25519MLKEM768</code> and ECDSA certificates with a P-384 server key; P-384 is not a post-quantum signature algorithm. The <a href="https://gist.github.com/johanna-herrmann/a06130bec8c85b408bd4b3468a1a12c2">ML-KEM and P-384 guide</a> provides configuration examples for Caddy, nginx and Traefik, certificate reissuance steps and verification instructions.
+                  </p>
+                  <p>
+                    Sources: <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: assessment of recent reports</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: certificate key recommendations</a>, and <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS and post-quantum key exchange</a>.
+                  </p>
+                </li>
               </ul>
               <p>
-                Background and recommendations: <a href="https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography">NIST: post-quantum cryptography and long-term confidentiality</a>, <a href="https://csrc.nist.gov/projects/post-quantum-cryptography/faqs">NIST: AES and Grover’s algorithm</a>, and <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS and post-quantum key exchange</a>.
+                Security and cryptography evolve constantly. We recommend staying informed: subscribe to the <a href="rss-en.xml">RSS feed for security and release updates</a> for important new releases and new or revised operating recommendations.
               </p>
             </section>
             <section id="en-references" aria-labelledby="en-references-title">

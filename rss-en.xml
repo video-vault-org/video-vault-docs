@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>VideoVault – Security and release updates</title>
+    <link>https://video-vault.de/en/</link>
+    <description>Important releases, security notices and operating recommendations for VideoVault.</description>
+    <language>en</language>
+    <atom:link href="https://video-vault.de/rss-en.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Sat, 12 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Subscribe to security and operating updates</title>
+      <link>https://video-vault.de/en/security.html#en-feed</link>
+      <guid isPermaLink="false">urn:uuid:0cdbfe91-e29d-45a3-bd13-39edf3099bc1</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <category>Security</category>
+      <description><![CDATA[
+        <p lang="en">Security and cryptography evolve constantly. This feed will announce important new VideoVault releases, security notices and new or revised operating recommendations. The security architecture recommends hybrid ML-KEM key exchange and P-384 certificate keys for HTTPS, with a link to a detailed configuration guide.</p>
+        <p lang="en"><a href="https://video-vault.de/en/security.html#en-feed">Read the security recommendations in English</a>.</p>
+      ]]></description>
+    </item>
+  </channel>
+</rss>

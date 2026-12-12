@@ -38,6 +38,24 @@ Open `http://localhost:8080/de/` or `http://localhost:8080/en/`. This simple ser
 - SEO titles, descriptions and the production origin (`https://video-vault.de`) are defined in `scripts/build.mjs`. Update redirect domains too if the public domain changes.
 - Run tests and rebuild after edits. Do not edit `dist/` manually; it is regenerated and excluded from Git.
 
+## Security and release RSS feed
+
+Subscribe to the RSS 2.0 feed in your preferred language:
+
+- German: **https://video-vault.de/rss-de.xml**
+- English: **https://video-vault.de/rss-en.xml**
+
+Both feeds announce important releases, security notices and new or revised operating recommendations. Each published page includes subscription links and RSS autodiscovery metadata for its own language. The bilingual source documents expose both feeds in their metadata. The build copies `rss-de.xml` and `rss-en.xml` unchanged to `dist/`; no backend or external feed service is needed.
+
+To publish an update:
+
+1. Add a corresponding new `<item>` at the top of the channel in both `rss-de.xml` and `rss-en.xml`. Use only the respective language in each feed and an absolute HTTPS link to the relevant release or language-specific documentation.
+2. Assign a new stable `<guid isPermaLink="false">` that is unique within each feed (for example `urn:uuid:...`) and set `<pubDate>` to the actual publication time in RFC 822 format, such as `Sat, 12 Dec 2026 00:00:00 GMT`. Keep the GUID and publication date unchanged for edits to the same item; use a new item for a new announcement.
+3. Update `<lastBuildDate>` in each affected feed when its content changes. Keep earlier items so readers can find previous announcements. Escape XML special characters outside CDATA; HTML descriptions belong inside CDATA and must not contain the CDATA terminator.
+4. Run `npm test` and rebuild/deploy. A new application release does not create an RSS item automatically; add the editorial announcement explicitly.
+
+After deployment, verify `/rss-de.xml` and `/rss-en.xml` return their respective XML feeds rather than HTML or a redirect to a language page.
+
 ## AWS Amplify Hosting
 
 Connect this repository and branch to Amplify Hosting. The included `amplify.yml` runs tests, builds the site and publishes `dist/`. Use Node.js 22 or newer in the Amplify build environment. No backend or runtime server is required.

@@ -15,7 +15,7 @@ let output;
 
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'vault-docs-seo-'));
-  for (const name of ['index.html', 'SECURITY-ARCHITECTURE.html', 'styles.css', 'favicon.ico', 'security-navigation.js', 'assets'])
+  for (const name of ['index.html', 'SECURITY-ARCHITECTURE.html', 'styles.css', 'favicon.ico', 'security-navigation.js', 'rss-de.xml', 'rss-en.xml', 'assets'])
     await cp(join(project, name), join(root, name), { recursive: true });
   output = join(root, 'dist');
   await build({ root });
@@ -45,7 +45,7 @@ test('publishes one complete language per URL with descriptive language-specific
     assert.equal(attribute(html, /<link\b[^>]*rel="canonical"[^>]*>/, 'href'), origin + path);
     for (const value of ['de', 'en', 'x-default']) {
       const destination = path.replace(`/${language}/`, `/${value === 'x-default' ? 'de' : value}/`);
-      assert.equal(attribute(html, new RegExp(`<link\\b[^>]*hreflang="${value}"[^>]*>`), 'href'), origin + destination);
+      assert.equal(attribute(html, new RegExp(`<link\\b(?![^>]*type="application/rss\\+xml")[^>]*hreflang="${value}"[^>]*>`), 'href'), origin + destination);
     }
     assert(!html.includes(`id="panel-${other}"`));
     assert(!html.includes(`id="${other}"`));
@@ -106,6 +106,49 @@ test('keeps all local navigation, section anchors, screenshots, styles and favic
       }
     }
   }
+});
+
+test('publishes separate German and English RSS feeds and links each page to its own language', async () => {
+  for (const language of ['de', 'en']) {
+    const other = language === 'de' ? 'en' : 'de';
+    const name = `rss-${language}.xml`;
+    const feed = await readFile(join(output, name), 'utf8');
+    assert.equal(feed, await readFile(join(project, name), 'utf8'));
+    assert.match(feed, /<rss version="2\.0"/);
+    assert(feed.includes(`<language>${language}</language>`));
+    assert(feed.includes(`<atom:link href="${origin}/${name}" rel="self" type="application/rss+xml"`));
+    const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
+    assert(items.length > 0);
+    const identifiers = new Set();
+    for (const item of items) {
+      const identifier = item.match(/<guid isPermaLink="false">([^<]+)<\/guid>/)?.[1];
+      assert(identifier && !identifiers.has(identifier), 'Feed items need unique stable identifiers');
+      identifiers.add(identifier);
+      assert(Number.isFinite(Date.parse(item.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1])));
+      assert(item.includes(`lang="${language}"`));
+      assert(!item.includes(`lang="${other}"`));
+      const targets = [
+        item.match(/<link>([^<]+)<\/link>/)?.[1],
+        ...[...item.matchAll(/href="(https:\/\/video-vault\.de[^"\s]+)"/g)].map((match) => match[1])
+      ];
+      for (const link of targets) {
+        const target = new URL(link);
+        assert.equal(target.origin, origin);
+        assert(target.pathname.startsWith(`/${language}/`));
+        const destination = await readFile(filename(target.pathname), 'utf8');
+        if (target.hash) assert(destination.includes(`id="${target.hash.slice(1)}"`));
+      }
+    }
+    for (const path of paths.filter((path) => path.startsWith(`/${language}/`))) {
+      const html = await readFile(filename(path), 'utf8');
+      assert.equal((html.match(/<link\b[^>]*type="application\/rss\+xml"[^>]*>/g) ?? []).length, 1);
+      assert.equal(attribute(html, /<link\b[^>]*type="application\/rss\+xml"[^>]*>/, 'href'), `${origin}/${name}`);
+      assert(html.includes(`<a href="../${name}">RSS`));
+      assert(!html.includes(`rss-${other}.xml`));
+      assert.match(html, language === 'de' ? /Sicherheit und Kryptografie entwickeln sich ständig weiter/ : /Security and cryptography evolve constantly/);
+    }
+  }
+  await assert.rejects(stat(join(output, 'rss.xml')), { code: 'ENOENT' });
 });
 
 test('sitemap lists only the four canonical pages and robots.txt announces it', async () => {
