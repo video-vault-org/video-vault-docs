@@ -7,31 +7,56 @@ const origin = 'https://video-vault.de';
 const languages = ['de', 'en'];
 const pages = {
   home: {
-    file: 'index.html',
-    path: '',
     de: {
+      file: 'index.html',
       title: 'VideoVault – Verschlüsseltes Videoarchiv für Familie und Freunde',
       description:
         'Private Videos mit Familie und Freunden teilen: VideoVault bietet Ende-zu-Ende-Verschlüsselung, ein selbst betriebenes Videoarchiv, Kommentare und einen Offline-Katalog.'
     },
     en: {
+      file: 'index.html',
       title: 'VideoVault – Encrypted video library for family and friends',
       description:
         'Share private videos with family and friends. VideoVault is a self-hosted, end-to-end encrypted video library with comments and an offline catalog.'
     }
   },
   security: {
-    file: 'security.html',
-    path: 'security.html',
     de: {
+      file: 'sicherheit.html',
       title: 'VideoVault Sicherheitsarchitektur – Verschlüsselung und Kontoschutz',
       description:
         'So schützt VideoVault private Videos: lokale Verschlüsselung, Passwort- und Schlüsselableitung, sichere Sitzungen und die Grenzen des gemeinsamen Videoarchivs.'
     },
     en: {
+      file: 'security.html',
       title: 'VideoVault security architecture – Encryption and account protection',
       description:
         'How VideoVault protects private videos: client-side encryption, password and key derivation, secure sessions, and the limits of a shared video library.'
+    }
+  },
+  imprint: {
+    de: {
+      file: 'impressum.html',
+      title: 'VideoVault – Impressum',
+      description: 'Anbieterkennzeichnung und Kontaktangaben von Johanna Herrmann für die VideoVault-Projektwebsite und die öffentliche Read-only-Demo.'
+    },
+    en: {
+      file: 'imprint.html',
+      title: 'VideoVault – Legal notice',
+      description: 'Provider information and contact details for Johanna Herrmann, responsible for the VideoVault project website and public read-only demo.'
+    }
+  },
+  privacy: {
+    de: {
+      file: 'datenschutz.html',
+      title: 'VideoVault – Datenschutzerklärung',
+      description:
+        'Datenschutzhinweise für video-vault.de und demo.video-vault.de: Hosting, technische Zugriffsdaten, lokaler Browser-Speicher, Kontakt und deine Rechte.'
+    },
+    en: {
+      file: 'privacy.html',
+      title: 'VideoVault – Privacy policy',
+      description: 'Privacy information for video-vault.de and demo.video-vault.de: hosting, technical request data, browser storage, contact and your rights.'
     }
   }
 };
@@ -56,7 +81,7 @@ const element = function (source, opening, tag) {
 };
 
 const url = function (language, page) {
-  return `${origin}/${language}/${pages[page].path}`;
+  return `${origin}/${language}/${page === 'home' ? '' : pages[page][language].file}`;
 };
 
 const metadata = function (language, page, width, height) {
@@ -87,7 +112,7 @@ const resourcePaths = function (html) {
 };
 
 const navigation = function (language, page, className) {
-  return `<nav class="${className}" aria-label="${language === 'de' ? 'Sprache' : 'Language'}">${languages.map((value) => `<a href="${value === language ? '' : `../${value}/`}${pages[page].file}" lang="${value}" hreflang="${value}"${value === language ? ' aria-current="page"' : ''}>${value === 'de' ? 'Deutsch' : 'English'}</a>`).join('')}</nav>`;
+  return `<nav class="${className}" aria-label="${language === 'de' ? 'Sprache' : 'Language'}">${languages.map((value) => `<a href="${value === language ? '' : `../${value}/`}${pages[page][value].file}" lang="${value}" hreflang="${value}"${value === language ? ' aria-current="page"' : ''}>${value === 'de' ? 'Deutsch' : 'English'}</a>`).join('')}</nav>`;
 };
 
 const head = function (source, language, page, width, height) {
@@ -97,28 +122,36 @@ const head = function (source, language, page, width, height) {
     .replace(/<title>[\s\S]*?<\/title>/g, '')
     .replace(/<meta\b(?=[^>]*\bname="description")[^>]*>/g, '')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
-    .replace(/<link\b(?=[^>]*type="application\/rss\+xml")[^>]*>/g, (tag) => tag.includes(`hreflang="${language}"`) ? tag : '');
+    .replace(/<link\b(?=[^>]*type="application\/rss\+xml")[^>]*>/g, (tag) => (tag.includes(`hreflang="${language}"`) ? tag : ''));
   // noinspection HtmlRequiredTitleElement
   return `<head>${resourcePaths(common)}\n${metadata(language, page, width, height)}\n  </head>`;
 };
 
-const home = function (source, language, width, height) {
-  const content = element(source, new RegExp(`<main\\b[^>]*\\bid="${language}"[^>]*>`), 'main').replace(
-    / data-content-language="[^"]+"| hidden(?=[\s>])/g,
-    ''
-  );
+const home = function (source, language, width, height, page = 'home') {
+  const content = element(source, new RegExp(`<main\\b[^>]*\\bid="${language}"[^>]*>`), 'main').replace(/ data-content-language="[^"]+"| hidden(?=[\s>])/g, '');
   const header = element(source, /<header\b[^>]*class="site-header"[^>]*>/, 'header').replace(
     element(source, /<div\b[^>]*class="languages"[^>]*>/, 'div'),
-    navigation(language, 'home', 'languages')
+    navigation(language, page, 'languages')
   );
+  const labels = {
+    security: language === 'de' ? 'Sicherheitsarchitektur' : 'Security architecture',
+    imprint: language === 'de' ? 'Impressum' : 'Legal notice',
+    privacy: language === 'de' ? 'Datenschutz' : 'Privacy'
+  };
   const footer = element(source, /<footer\b[^>]*>/, 'footer').replace(
-    /(<a[^>]*data-footer-security[^>]*>)[\s\S]*?(<\/a>)/,
-    `$1${language === 'de' ? 'Sicherheitsarchitektur' : 'Security architecture'}$2`
+    /(<a\b[^>]*data-footer-(security|imprint|privacy)[^>]*>)[\s\S]*?(<\/a\s*>)/g,
+    (_match, opening, name, closing) => `${opening}${labels[name]}${closing}`
   );
   const body = resourcePaths(`${header}\n${content}\n${footer}`)
-    .replaceAll('href="SECURITY-ARCHITECTURE.html"', 'href="security.html"')
+    .replace(/href="(?:\.\.\/)?SECURITY-ARCHITECTURE\.html([^"]*)"/g, (_match, fragment) => `href="${pages.security[language].file}${fragment}"`)
+    .replace(/href="(?:de|en)\/(?:impressum|imprint)\.html"/g, `href="${pages.imprint[language].file}"`)
+    .replace(/href="(?:de|en)\/(?:datenschutz|privacy)\.html"/g, `href="${pages.privacy[language].file}"`)
+    .replace(/href="(?:de|en)\/rss\.xml"/g, 'href="rss.xml"')
+    .replaceAll('href="../index.html#en"', 'href="index.html"')
+    .replaceAll('href="../index.html"', 'href="index.html"')
+    .replaceAll('href="index.html#en"', 'href="index.html"')
     .replaceAll('href="./"', 'href="index.html"');
-  return `<!doctype html>\n<html lang="${language}" prefix="og: https://ogp.me/ns#">\n  ${head(source, language, 'home', width, height)}\n<body>\n${body}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${language}" prefix="og: https://ogp.me/ns#">\n  ${head(source, language, page, width, height)}\n<body>\n${body}\n</body>\n</html>\n`;
 };
 
 const security = function (source, language, width, height) {
@@ -139,8 +172,8 @@ const security = function (source, language, width, height) {
 <header><div class="eyebrow">VideoVault / ${language === 'de' ? 'Sicherheit' : 'Security'}</div>${header}</header>
 ${navigation(language, 'security', 'tabs')}
 ${styles}
-<main>${resourcePaths(panel)}</main>
-<footer class="foot" style="padding:24px;text-align:center"><a href="index.html">${language === 'de' ? 'Zur VideoVault-Startseite' : 'VideoVault home'}</a></footer>
+<main>${resourcePaths(panel).replace(/href="(?:de|en)\/rss\.xml"/g, 'href="rss.xml"')}</main>
+<footer class="foot" style="padding:24px;text-align:center"><a href="index.html">${language === 'de' ? 'Zur VideoVault-Startseite' : 'VideoVault home'}</a> · <a href="${pages.imprint[language].file}">${language === 'de' ? 'Impressum' : 'Legal notice'}</a> · <a href="${pages.privacy[language].file}">${language === 'de' ? 'Datenschutz' : 'Privacy'}</a></footer>
 <script src="../security-navigation.js" defer></script>
 </body>\n</html>\n`;
 };
@@ -150,13 +183,17 @@ const build = async function ({ root = defaultRoot, output = join(root, 'dist') 
   root = resolve(root);
   output = resolve(output);
   if (output !== join(root, 'dist')) throw new Error('Build output must be the project dist directory');
-  const [homeSource, securitySource, css, logo, rssDe, rssEn] = await Promise.all([
-    readFile(join(root, 'index.html'), 'utf8'),
-    readFile(join(root, 'SECURITY-ARCHITECTURE.html'), 'utf8'),
-    readFile(join(root, 'styles.css'), 'utf8'),
+  const [homeSource, securitySource, imprintDeSource, imprintEnSource, privacyDeSource, privacyEnSource, css, logo, rssDe, rssEn] = await Promise.all([
+    readFile(join(root, 'index.html'), { encoding: 'utf8' }),
+    readFile(join(root, 'SECURITY-ARCHITECTURE.html'), { encoding: 'utf8' }),
+    readFile(join(root, 'de', 'impressum.html'), { encoding: 'utf8' }),
+    readFile(join(root, 'en', 'imprint.html'), { encoding: 'utf8' }),
+    readFile(join(root, 'de', 'datenschutz.html'), { encoding: 'utf8' }),
+    readFile(join(root, 'en', 'privacy.html'), { encoding: 'utf8' }),
+    readFile(join(root, 'styles.css'), { encoding: 'utf8' }),
     readFile(join(root, 'assets/og-logo-compact.png')),
-    readFile(join(root, 'rss-de.xml'), 'utf8'),
-    readFile(join(root, 'rss-en.xml'), 'utf8')
+    readFile(join(root, 'de', 'rss.xml'), { encoding: 'utf8' }),
+    readFile(join(root, 'en', 'rss.xml'), { encoding: 'utf8' })
   ]);
   if (logo.length < 24 || logo.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('OG logo must be a PNG');
   const width = logo.readUInt32BE(16),
@@ -164,10 +201,18 @@ const build = async function ({ root = defaultRoot, output = join(root, 'dist') 
   const rendered = [];
   for (const language of languages) {
     rendered.push([`${language}/index.html`, home(homeSource, language, width, height)]);
-    rendered.push([`${language}/security.html`, security(securitySource, language, width, height)]);
+    rendered.push([`${language}/${pages.security[language].file}`, security(securitySource, language, width, height)]);
+    rendered.push([
+      `${language}/${pages.imprint[language].file}`,
+      home(language === 'de' ? imprintDeSource : imprintEnSource, language, width, height, 'imprint')
+    ]);
+    rendered.push([
+      `${language}/${pages.privacy[language].file}`,
+      home(language === 'de' ? privacyDeSource : privacyEnSource, language, width, height, 'privacy')
+    ]);
   }
-  const redirectPage = (target) =>
-    `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VideoVault</title><link rel="canonical" href="${origin}${target}"><meta http-equiv="refresh" content="0;url=.${target}"></head><body><p><a href=".${target}">VideoVault · Deutsch</a> · <a href=".${target.replace('/de/', '/en/')}">English</a></p></body></html>\n`;
+  const redirectPage = (target, englishTarget) =>
+    `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VideoVault</title><link rel="canonical" href="${origin}${target}"><meta http-equiv="refresh" content="0;url=.${target}"></head><body><p><a href=".${target}">VideoVault · Deutsch</a> · <a href=".${englishTarget}">English</a></p></body></html>\n`;
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${languages.flatMap((language) => Object.keys(pages).map((page) => `  <url><loc>${url(language, page)}</loc></url>`)).join('\n')}\n</urlset>\n`;
   const languageCss =
     css
@@ -179,21 +224,24 @@ const build = async function ({ root = defaultRoot, output = join(root, 'dist') 
   await cp(join(root, 'assets'), join(output, 'assets'), { recursive: true });
   await cp(join(root, 'favicon.ico'), join(output, 'favicon.ico'));
   await cp(join(root, 'security-navigation.js'), join(output, 'security-navigation.js'));
-  await writeFile(join(output, 'styles.css'), languageCss);
+  await writeFile(join(output, 'styles.css'), languageCss, { encoding: 'utf8' });
   for (const [name, html] of rendered) {
     await mkdir(dirname(join(output, name)), { recursive: true });
-    await writeFile(join(output, name), html);
+    await writeFile(join(output, name), html, { encoding: 'utf8' });
   }
-  await writeFile(join(output, 'index.html'), redirectPage('/de/'));
-  await writeFile(join(output, 'SECURITY-ARCHITECTURE.html'), redirectPage('/de/security.html'));
+  await writeFile(join(output, 'index.html'), redirectPage('/de/', '/en/'), { encoding: 'utf8' });
+  await writeFile(join(output, 'SECURITY-ARCHITECTURE.html'), redirectPage('/de/sicherheit.html', '/en/security.html'), { encoding: 'utf8' });
+  await writeFile(join(output, 'IMPRINT.html'), redirectPage('/de/impressum.html', '/en/imprint.html'), { encoding: 'utf8' });
+  await writeFile(join(output, 'PRIVACY.html'), redirectPage('/de/datenschutz.html', '/en/privacy.html'), { encoding: 'utf8' });
   await writeFile(
     join(output, '404.html'),
-    '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>VideoVault – Seite nicht gefunden / Page not found</title></head><body><h1>Seite nicht gefunden / Page not found</h1><a href="/de/">Deutsch</a> · <a href="/en/">English</a></body></html>\n'
+    '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>VideoVault – Seite nicht gefunden / Page not found</title></head><body><h1>Seite nicht gefunden / Page not found</h1><a href="/de/">Deutsch</a> · <a href="/en/">English</a></body></html>\n',
+    { encoding: 'utf8' }
   );
-  await writeFile(join(output, 'rss-de.xml'), rssDe);
-  await writeFile(join(output, 'rss-en.xml'), rssEn);
-  await writeFile(join(output, 'sitemap.xml'), sitemap);
-  await writeFile(join(output, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+  await writeFile(join(output, 'de', 'rss.xml'), rssDe, { encoding: 'utf8' });
+  await writeFile(join(output, 'en', 'rss.xml'), rssEn, { encoding: 'utf8' });
+  await writeFile(join(output, 'sitemap.xml'), sitemap, { encoding: 'utf8' });
+  await writeFile(join(output, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`, { encoding: 'utf8' });
 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await build();

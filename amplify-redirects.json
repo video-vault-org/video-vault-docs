@@ -1,11 +1,122 @@
 [
-  { "source": "https://www.video-vault.de", "target": "https://video-vault.de", "status": "301", "condition": null },
-  { "source": "/", "target": "/de/", "status": "301", "condition": null },
-  { "source": "/index.html", "target": "/de/", "status": "301", "condition": null },
-  { "source": "/SECURITY-ARCHITECTURE.html", "target": "/de/security.html", "status": "301", "condition": null },
-  { "source": "/de/index.html", "target": "/de/", "status": "301", "condition": null },
-  { "source": "/en/index.html", "target": "/en/", "status": "301", "condition": null },
-  { "source": "/de", "target": "/de/", "status": "301", "condition": null },
-  { "source": "/en", "target": "/en/", "status": "301", "condition": null },
-  { "source": "/<*>", "target": "/404.html", "status": "404", "condition": null }
+  {
+    "source": "https://www.video-vault.de",
+    "target": "https://video-vault.de",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/",
+    "target": "/de/",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/index.html",
+    "target": "/de/",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/SECURITY-ARCHITECTURE.html",
+    "target": "/de/sicherheit.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/de/index.html",
+    "target": "/de/",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/en/index.html",
+    "target": "/en/",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/de",
+    "target": "/de/",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/en",
+    "target": "/en/",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/IMPRINT.html",
+    "target": "/de/impressum.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/PRIVACY.html",
+    "target": "/de/datenschutz.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/de/security.html",
+    "target": "/de/sicherheit.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/de/imprint.html",
+    "target": "/de/impressum.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/de/privacy.html",
+    "target": "/de/datenschutz.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/rss-de.xml",
+    "target": "/de/rss.xml",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/rss-en.xml",
+    "target": "/en/rss.xml",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/IMPRINT-de.html",
+    "target": "/de/impressum.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/IMPRINT-en.html",
+    "target": "/en/imprint.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/PRIVACY-de.html",
+    "target": "/de/datenschutz.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/PRIVACY-en.html",
+    "target": "/en/privacy.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/<*>",
+    "target": "/404.html",
+    "status": "404",
+    "condition": null
+  }
 ]

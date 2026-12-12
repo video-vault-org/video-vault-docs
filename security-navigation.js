@@ -2,16 +2,18 @@
 const currentLanguage = document.documentElement.lang;
 const otherLanguage = currentLanguage === 'de' ? 'en' : 'de';
 
+const securityFile = otherLanguage === 'de' ? 'sicherheit.html' : 'security.html';
+
 const synchronizeSection = function () {
   const fragment = location.hash;
   if (fragment.startsWith(`#${otherLanguage}-`)) {
-    location.replace(`../${otherLanguage}/security.html${fragment}`);
+    location.replace(`../${otherLanguage}/${securityFile}${fragment}`);
     return;
   }
   const other = document.querySelector(`.tabs a[hreflang="${otherLanguage}"]`);
   if (other) {
     const translated = fragment.startsWith(`#${currentLanguage}-`) ? fragment.replace(`#${currentLanguage}-`, `#${otherLanguage}-`) : '';
-    other.setAttribute('href', `../${otherLanguage}/security.html${translated}`);
+    other.setAttribute('href', `../${otherLanguage}/${securityFile}${translated}`);
   }
 };
 
