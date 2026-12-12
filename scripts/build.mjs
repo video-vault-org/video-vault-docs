@@ -83,7 +83,7 @@ const metadata = function (language, page, width, height) {
 };
 
 const resourcePaths = function (html) {
-  return html.replace(/(href|src)="(assets\/[^"\n]+|favicon\.ico|styles\.css)"/g, '$1="../$2"');
+  return html.replace(/(href|src)="(assets\/[^"\n]+|favicon\.ico|styles\.css|rss\.xml)"/g, '$1="../$2"');
 };
 
 const navigation = function (language, page, className) {
@@ -138,7 +138,7 @@ const security = function (source, language, width, height) {
 <header><div class="eyebrow">VideoVault / ${language === 'de' ? 'Sicherheit' : 'Security'}</div>${header}</header>
 ${navigation(language, 'security', 'tabs')}
 ${styles}
-<main>${panel}</main>
+<main>${resourcePaths(panel)}</main>
 <footer class="foot" style="padding:24px;text-align:center"><a href="index.html">${language === 'de' ? 'Zur VideoVault-Startseite' : 'VideoVault home'}</a></footer>
 <script src="../security-navigation.js" defer></script>
 </body>\n</html>\n`;
@@ -149,11 +149,12 @@ const build = async function ({ root = defaultRoot, output = join(root, 'dist') 
   root = resolve(root);
   output = resolve(output);
   if (output !== join(root, 'dist')) throw new Error('Build output must be the project dist directory');
-  const [homeSource, securitySource, css, logo] = await Promise.all([
+  const [homeSource, securitySource, css, logo, rss] = await Promise.all([
     readFile(join(root, 'index.html'), 'utf8'),
     readFile(join(root, 'SECURITY-ARCHITECTURE.html'), 'utf8'),
     readFile(join(root, 'styles.css'), 'utf8'),
-    readFile(join(root, 'assets/og-logo-compact.png'))
+    readFile(join(root, 'assets/og-logo-compact.png')),
+    readFile(join(root, 'rss.xml'), 'utf8')
   ]);
   if (logo.length < 24 || logo.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('OG logo must be a PNG');
   const width = logo.readUInt32BE(16),
@@ -187,6 +188,7 @@ const build = async function ({ root = defaultRoot, output = join(root, 'dist') 
     join(output, '404.html'),
     '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>VideoVault – Seite nicht gefunden / Page not found</title></head><body><h1>Seite nicht gefunden / Page not found</h1><a href="/de/">Deutsch</a> · <a href="/en/">English</a></body></html>\n'
   );
+  await writeFile(join(output, 'rss.xml'), rss);
   await writeFile(join(output, 'sitemap.xml'), sitemap);
   await writeFile(join(output, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 };

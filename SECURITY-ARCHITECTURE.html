@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="VideoVault security architecture: end-to-end encryption, key management, authentication and integrity. Deutsch / English." />
     <title>VideoVault · Sicherheitsarchitektur</title>
+    <link rel="alternate" type="application/rss+xml" title="VideoVault – Security and release updates / Sicherheits- und Versionshinweise" href="https://video-vault.de/rss.xml" />
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -357,7 +358,7 @@
             <a href="#de-overview">01 · Was VideoVault schützt</a><a href="#de-keys">02 · Welche Schlüssel welche Aufgabe haben</a><a href="#de-bootstrap">03 · Passwort, Salt und Login-Nachweis</a
             ><a href="#de-envelope">04 · Wie dein Konto die Archivschlüssel schützt</a><a href="#de-login">05 · Anmeldung und Berechtigungen</a><a href="#de-lifecycle">06 · Einladungen und Änderungen am Konto</a
             ><a href="#de-files">07 · Wie Videos und Vorschaubilder verschlüsselt werden</a><a href="#de-text">08 · Titel, Beschreibungen und Kommentare</a><a href="#de-metadata">09 · Integrität, sichtbare Daten und Löschmarkierungen</a
-            ><a href="#de-limits">10 · Auf deinem Gerät: Schutz und Grenzen</a><a href="#de-quantum">11 · Kryptografische Risiken und Empfehlungen nach aktuellen Berichten</a><a href="#de-references">12 · Begriffe und Verfahren zum Nachschlagen</a>
+            ><a href="#de-limits">10 · Auf deinem Gerät: Schutz und Grenzen</a><a href="#de-feed">11 · Kryptografische Risiken und Empfehlungen</a><a href="#de-references">12 · Begriffe und Verfahren zum Nachschlagen</a>
           </nav>
           <article>
             <section id="de-overview" aria-labelledby="de-overview-title">
@@ -835,19 +836,27 @@
                 vertrauenswürdigen Umgebung liegen.
               </p>
             </section>
-            <section id="de-quantum" aria-labelledby="de-quantum-title">
-              <h2 id="de-quantum-title">11 · Kryptografische Risiken und Empfehlungen nach aktuellen Berichten</h2>
+            <section id="de-feed" aria-labelledby="de-quantum-title">
+              <h2 id="de-quantum-title">11 · Kryptografische Risiken und Empfehlungen</h2>
+              <ul>
+                <li>
+                  <h3>HTTPS mit ML-KEM und P-384 absichern</h3>
+                  <p>
+                    Stand Dezember 2026 gibt es Berichte über mögliche neue Schwächen klassischer asymmetrischer Verfahren, insbesondere P-256; ein praktisch nutzbarer Komplettbruch ist anhand öffentlich verfügbarer Details nicht belegt. Für den Transportschutz empfiehlt sich die Umstellung auf aktuell empfohlene Verfahren und deren regelmäßige Neubewertung.
+                  </p>
+                  <p>
+                    VideoVault verwendet für seine eigene Ende-zu-Ende-Verschlüsselung und Integritätsprüfung symmetrische Verfahren; HTTPS und Zertifikate hängen von Browser und vorgeschaltetem Proxy ab.
+                  </p>
+                  <p>
+                    Für HTTPS empfehlen wir hybriden ML-KEM-Schlüsselaustausch wie <code>X25519MLKEM768</code> sowie ECDSA-Zertifikate mit eigenem P-384-Schlüssel; P-384 ist dabei kein Post-Quantum-Signaturverfahren. Konfigurationsbeispiele für Caddy, nginx und Traefik, Schritte zur Zertifikatsneuausstellung und Prüfungen beschreibt die <a href="https://gist.github.com/johanna-herrmann/a06130bec8c85b408bd4b3468a1a12c2">Anleitung zu ML-KEM und P-384</a>.
+                  </p>
+                  <p>
+                    Quellen: <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: Einordnung der aktuellen Berichte</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: Empfehlungen zu Zertifikatsschlüsseln</a> sowie <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS und Post-Quantum-Schlüsselaustausch</a>.
+                  </p>
+                </li>
+              </ul>
               <p>
-                Stand Dezember 2026 gibt es Berichte über mögliche neue Schwächen klassischer asymmetrischer Verfahren, insbesondere P-256; ein praktisch nutzbarer Komplettbruch ist anhand öffentlich verfügbarer Details nicht belegt. Für den Transportschutz empfiehlt sich die Umstellung auf aktuell empfohlene Verfahren und deren regelmäßige Neubewertung.
-              </p>
-              <p>
-                VideoVault verwendet für seine eigene Ende-zu-Ende-Verschlüsselung und Integritätsprüfung symmetrische Verfahren; HTTPS und Zertifikate hängen von Browser und vorgeschaltetem Proxy ab.
-              </p>
-              <p>
-                Für HTTPS empfehlen wir hybriden ML-KEM-Schlüsselaustausch wie <code>X25519MLKEM768</code> sowie ECDSA-Zertifikate mit eigenem P-384-Schlüssel; P-384 ist dabei kein Post-Quantum-Signaturverfahren. Konfigurationsbeispiele für Caddy, nginx und Traefik, Schritte zur Zertifikatsneuausstellung und Prüfungen beschreibt die <a href="https://gist.github.com/johanna-herrmann/a06130bec8c85b408bd4b3468a1a12c2">Anleitung zu ML-KEM und P-384</a>.
-              </p>
-              <p>
-                Quellen: <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: Einordnung der aktuellen Berichte</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: Empfehlungen zu Zertifikatsschlüsseln</a> sowie <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS und Post-Quantum-Schlüsselaustausch</a>.
+                Sicherheit und Kryptografie entwickeln sich ständig weiter. Wir empfehlen, auf dem Laufenden zu bleiben: Abonniere den <a href="rss.xml">RSS-Feed für Sicherheits- und Versionshinweise</a>, um wichtige neue Versionen sowie neue oder geänderte Empfehlungen zum Betrieb zu erhalten.
               </p>
             </section>
             <section id="de-references" aria-labelledby="de-references-title">
@@ -907,7 +916,7 @@
             <a href="#en-overview">01 · What VideoVault protects</a><a href="#en-keys">02 · The purpose of each key</a><a href="#en-bootstrap">03 · Passwords, salts and sign-in proof</a
             ><a href="#en-envelope">04 · How your account protects the archive keys</a><a href="#en-login">05 · Sign-in and permissions</a><a href="#en-lifecycle">06 · Invitations and account changes</a
             ><a href="#en-files">07 · How videos and thumbnails are encrypted</a><a href="#en-text">08 · Titles, descriptions and comments</a><a href="#en-metadata">09 · Integrity, visible data and deletion markers</a
-            ><a href="#en-limits">10 · On your device: protection and limits</a><a href="#en-quantum">11 · Cryptographic risks and recommendations belonging to current press-news</a><a href="#en-references">12 · Terms and algorithms at a glance</a>
+            ><a href="#en-limits">10 · On your device: protection and limits</a><a href="#en-feed">11 · Cryptographic risks and recommendations</a><a href="#en-references">12 · Terms and algorithms at a glance</a>
           </nav>
           <article>
             <section id="en-overview" aria-labelledby="en-overview-title">
@@ -1348,19 +1357,27 @@
                 code. In a container deployment, HTTPS terminates at an upstream proxy. The connection from the proxy to the backend uses HTTP and must stay within a trusted environment.
               </p>
             </section>
-            <section id="en-quantum" aria-labelledby="en-quantum-title">
-              <h2 id="en-quantum-title">11 · Cryptographic risks and recommendations belonging to current press-news</h2>
+            <section id="en-feed" aria-labelledby="en-quantum-title">
+              <h2 id="en-quantum-title">11 · Cryptographic risks and recommendations</h2>
+              <ul>
+                <li>
+                  <h3>Protecting HTTPS with ML-KEM and P-384</h3>
+                  <p>
+                    As of December 2026, reports describe possible new weaknesses in traditional asymmetric algorithms, particularly P-256; publicly available details do not establish a practical complete break. Transport protection should move to currently recommended algorithms and be reassessed regularly.
+                  </p>
+                  <p>
+                    VideoVault uses symmetric algorithms for its own end-to-end encryption and integrity checks; HTTPS and certificates depend on the browser and upstream proxy.
+                  </p>
+                  <p>
+                    For HTTPS, we recommend hybrid ML-KEM key exchange such as <code>X25519MLKEM768</code> and ECDSA certificates with a P-384 server key; P-384 is not a post-quantum signature algorithm. The <a href="https://gist.github.com/johanna-herrmann/a06130bec8c85b408bd4b3468a1a12c2">ML-KEM and P-384 guide</a> provides configuration examples for Caddy, nginx and Traefik, certificate reissuance steps and verification instructions.
+                  </p>
+                  <p>
+                    Sources: <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: assessment of recent reports</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: certificate key recommendations</a>, and <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS and post-quantum key exchange</a>.
+                  </p>
+                </li>
+              </ul>
               <p>
-                As of December 2026, reports describe possible new weaknesses in traditional asymmetric algorithms, particularly P-256; publicly available details do not establish a practical complete break. Transport protection should move to currently recommended algorithms and be reassessed regularly.
-              </p>
-              <p>
-                VideoVault uses symmetric algorithms for its own end-to-end encryption and integrity checks; HTTPS and certificates depend on the browser and upstream proxy.
-              </p>
-              <p>
-                For HTTPS, we recommend hybrid ML-KEM key exchange such as <code>X25519MLKEM768</code> and ECDSA certificates with a P-384 server key; P-384 is not a post-quantum signature algorithm. The <a href="https://gist.github.com/johanna-herrmann/a06130bec8c85b408bd4b3468a1a12c2">ML-KEM and P-384 guide</a> provides configuration examples for Caddy, nginx and Traefik, certificate reissuance steps and verification instructions.
-              </p>
-              <p>
-                Sources: <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: assessment of recent reports</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: certificate key recommendations</a>, and <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS and post-quantum key exchange</a>.
+                Security and cryptography evolve constantly. We recommend staying informed: subscribe to the <a href="rss.xml">RSS feed for security and release updates</a> for important new releases and new or revised operating recommendations.
               </p>
             </section>
             <section id="en-references" aria-labelledby="en-references-title">

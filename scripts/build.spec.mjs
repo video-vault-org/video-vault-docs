@@ -15,7 +15,7 @@ let output;
 
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'vault-docs-seo-'));
-  for (const name of ['index.html', 'SECURITY-ARCHITECTURE.html', 'styles.css', 'favicon.ico', 'security-navigation.js', 'assets'])
+  for (const name of ['index.html', 'SECURITY-ARCHITECTURE.html', 'styles.css', 'favicon.ico', 'security-navigation.js', 'rss.xml', 'assets'])
     await cp(join(project, name), join(root, name), { recursive: true });
   output = join(root, 'dist');
   await build({ root });
@@ -105,6 +105,35 @@ test('keeps all local navigation, section anchors, screenshots, styles and favic
         assert(content.includes(`id="${target.hash.slice(1)}"`), `${path}: missing ${match[1]}`);
       }
     }
+  }
+});
+
+test('publishes the bilingual RSS feed and exposes discovery and subscription links on every page', async () => {
+  const feed = await readFile(join(output, 'rss.xml'), 'utf8');
+  assert.equal(feed, await readFile(join(project, 'rss.xml'), 'utf8'));
+  assert.match(feed, /<rss version="2\.0"/);
+  assert.match(feed, /<atom:link href="https:\/\/video-vault\.de\/rss\.xml" rel="self" type="application\/rss\+xml"/);
+  const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
+  assert(items.length > 0);
+  const identifiers = new Set();
+  for (const item of items) {
+    const identifier = item.match(/<guid isPermaLink="false">([^<]+)<\/guid>/)?.[1];
+    assert(identifier && !identifiers.has(identifier), 'Feed items need unique stable identifiers');
+    identifiers.add(identifier);
+    assert(Number.isFinite(Date.parse(item.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1])));
+    assert.match(item, /lang="de"/);
+    assert.match(item, /lang="en"/);
+    for (const match of item.matchAll(/href="(https:\/\/video-vault\.de[^"\s]+)"/g)) {
+      const target = new URL(match[1]);
+      const destination = await readFile(filename(target.pathname), 'utf8');
+      if (target.hash) assert(destination.includes(`id="${target.hash.slice(1)}"`));
+    }
+  }
+  for (const path of paths) {
+    const html = await readFile(filename(path), 'utf8');
+    assert.equal(attribute(html, /<link\b[^>]*type="application\/rss\+xml"[^>]*>/, 'href'), `${origin}/rss.xml`);
+    assert.match(html, /<a href="\.\.\/rss\.xml">RSS/);
+    assert.match(html, path.startsWith('/de/') ? /Sicherheit und Kryptografie entwickeln sich ständig weiter/ : /Security and cryptography evolve constantly/);
   }
 });
 

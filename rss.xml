@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>VideoVault – Sicherheits- und Versionshinweise / Security and release updates</title>
+    <link>https://video-vault.de/</link>
+    <description>Wichtige neue Versionen, Sicherheitshinweise und Betriebsempfehlungen für VideoVault. Important releases, security notices and operating recommendations for VideoVault. Deutsch / English.</description>
+    <atom:link href="https://video-vault.de/rss.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Sat, 12 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Sicherheits- und Betriebshinweise abonnieren / Subscribe to security and operating updates</title>
+      <link>https://video-vault.de/de/security.html#de-feed</link>
+      <guid isPermaLink="false">urn:uuid:0cdbfe91-e29d-45a3-bd13-39edf3099bc1</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <category>Security</category>
+      <description><![CDATA[
+        <p lang="de">Sicherheit und Kryptografie entwickeln sich ständig weiter. Dieser zweisprachige Feed informiert künftig über wichtige neue VideoVault-Versionen, Sicherheitshinweise und neue oder geänderte Empfehlungen zum Betrieb. Die Sicherheitsarchitektur empfiehlt für HTTPS hybriden ML-KEM-Schlüsselaustausch und P-384-Zertifikatsschlüssel; eine ausführliche Anleitung ist dort verlinkt.</p>
+        <p lang="de"><a href="https://video-vault.de/de/security.html#de-quantum">Sicherheitsempfehlungen auf Deutsch lesen</a>.</p>
+        <p lang="en">Security and cryptography evolve constantly. This bilingual feed will announce important new VideoVault releases, security notices and new or revised operating recommendations. The security architecture recommends hybrid ML-KEM key exchange and P-384 certificate keys for HTTPS, with a link to a detailed configuration guide.</p>
+        <p lang="en"><a href="https://video-vault.de/en/security.html#en-quantum">Read the security recommendations in English</a>.</p>
+      ]]></description>
+    </item>
+  </channel>
+</rss>
