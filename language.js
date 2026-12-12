@@ -13,8 +13,8 @@ const changeLanguage = function (language) {
   document.querySelector("[data-footer-security]").textContent = selected === "en" ? "Security architecture" : "Sicherheitsarchitektur";
   document.querySelector("[data-footer-imprint]").textContent = selected === "en" ? "Legal notice" : "Impressum";
   document.querySelector("[data-footer-privacy]").textContent = selected === "en" ? "Privacy" : "Datenschutz";
-  document.querySelector("[data-footer-imprint]").setAttribute("href", `IMPRINT-${selected}.html`);
-  document.querySelector("[data-footer-privacy]").setAttribute("href", `PRIVACY-${selected}.html`);
+  document.querySelector("[data-footer-imprint]").setAttribute("href", `${selected}/${selected === "de" ? "impressum" : "imprint"}.html`);
+  document.querySelector("[data-footer-privacy]").setAttribute("href", `${selected}/${selected === "de" ? "datenschutz" : "privacy"}.html`);
   try {
     localStorage.setItem("video-vault-docs-language", selected);
   } catch {

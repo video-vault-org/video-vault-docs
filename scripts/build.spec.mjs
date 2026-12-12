@@ -9,27 +9,17 @@ import { build } from './build.mjs';
 
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'https://video-vault.de';
-const paths = ['de', 'en'].flatMap((language) => [`/${language}/`, ...['security', 'imprint', 'privacy'].map((page) => `/${language}/${page}.html`)]);
+const files = {
+  de: { security: 'sicherheit.html', imprint: 'impressum.html', privacy: 'datenschutz.html' },
+  en: { security: 'security.html', imprint: 'imprint.html', privacy: 'privacy.html' }
+};
+const paths = ['de', 'en'].flatMap((language) => [`/${language}/`, ...Object.values(files[language]).map((file) => `/${language}/${file}`)]);
 let root;
 let output;
 
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'vault-docs-seo-'));
-  for (const name of [
-    'index.html',
-    'SECURITY-ARCHITECTURE.html',
-    'IMPRINT-de.html',
-    'IMPRINT-en.html',
-    'PRIVACY-de.html',
-    'PRIVACY-en.html',
-    'language.js',
-    'styles.css',
-    'favicon.ico',
-    'security-navigation.js',
-    'rss-de.xml',
-    'rss-en.xml',
-    'assets'
-  ])
+  for (const name of ['index.html', 'SECURITY-ARCHITECTURE.html', 'de', 'en', 'language.js', 'styles.css', 'favicon.ico', 'security-navigation.js', 'assets'])
     await cp(join(project, name), join(root, name), { recursive: true });
   output = join(root, 'dist');
   await build({ root });
@@ -58,7 +48,7 @@ test('publishes one complete language per URL with descriptive language-specific
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
     assert.equal(attribute(html, /<link\b[^>]*rel="canonical"[^>]*>/, 'href'), origin + path);
     for (const value of ['de', 'en', 'x-default']) {
-      const destination = path.replace(`/${language}/`, `/${value === 'x-default' ? 'de' : value}/`);
+      const destination = paths[(value === 'en' ? 4 : 0) + (paths.indexOf(path) % 4)];
       assert.equal(attribute(html, new RegExp(`<link\\b(?![^>]*type="application/rss\\+xml")[^>]*hreflang="${value}"[^>]*>`), 'href'), origin + destination);
     }
     assert(!html.includes(`id="panel-${other}"`));
@@ -68,8 +58,8 @@ test('publishes one complete language per URL with descriptive language-specific
     assert(!html.includes('navigator.language'));
     assert(!html.includes('src="language.js"'));
     assert.match(html, /<title>VideoVault/);
-    if (path.endsWith('imprint.html')) assert.match(html, language === 'de' ? /<title>.*Impressum/ : /<title>.*Legal notice/);
-    else if (path.endsWith('privacy.html')) assert.match(html, language === 'de' ? /<title>.*Datenschutzerklärung/ : /<title>.*Privacy policy/);
+    if (path.endsWith(files[language].imprint)) assert.match(html, language === 'de' ? /<title>.*Impressum/ : /<title>.*Legal notice/);
+    else if (path.endsWith(files[language].privacy)) assert.match(html, language === 'de' ? /<title>.*Datenschutzerklärung/ : /<title>.*Privacy policy/);
     else assert.match(html, language === 'de' ? /<title>VideoVault.*(?:Verschlüssel|verschlüssel)/ : /<title>VideoVault.*(?:Encrypted|Encryption)/);
     const description = attribute(html, /<meta\b[^>]*name="description"[^>]*>/, 'content');
     assert(description.length > 60);
@@ -77,7 +67,7 @@ test('publishes one complete language per URL with descriptive language-specific
     assert.equal((html.match(/<meta\b[^>]*name="description"/g) ?? []).length, 1);
     assert.match(html, new RegExp(`hreflang="${other}"`));
     assert(!/<(?:main|div)[^>]*\shidden(?:\s|>)/.test(html));
-    if (path.endsWith('security.html')) {
+    if (path.endsWith(files[language].security)) {
       assert.match(html, language === 'de' ? /Zum Löschen deines eigenen Kontos/ : /Deleting your own account requires/);
       assert.equal((html.match(/<svg\b/g) ?? []).length, 4);
     } else if (path.endsWith('/')) {
@@ -87,7 +77,7 @@ test('publishes one complete language per URL with descriptive language-specific
       assert(html.includes('href="https://hub.docker.com/r/johanna1988/videovault"'));
       assert.match(html, language === 'de' ? /Jetzt verfügbar/ : /Available now/);
       assert.match(html, /https:\/\/demo\.video-vault\.de/);
-      assert.match(html, /href="security.html"/);
+      assert(html.includes(`href="${files[language].security}"`));
     }
   }
 });
@@ -132,7 +122,7 @@ test('keeps all local navigation, section anchors, screenshots, styles and favic
 test('publishes separate German and English RSS feeds and links each page to its own language', async () => {
   for (const language of ['de', 'en']) {
     const other = language === 'de' ? 'en' : 'de';
-    const name = `rss-${language}.xml`;
+    const name = `${language}/rss.xml`;
     const feed = await readFile(join(output, name), { encoding: 'utf8' });
     assert.equal(feed, await readFile(join(project, name), { encoding: 'utf8' }));
     assert.match(feed, /<rss version="2\.0"/);
@@ -161,13 +151,13 @@ test('publishes separate German and English RSS feeds and links each page to its
       const html = await readFile(filename(path), { encoding: 'utf8' });
       assert.equal((html.match(/<link\b[^>]*type="application\/rss\+xml"[^>]*>/g) ?? []).length, 1);
       assert.equal(attribute(html, /<link\b[^>]*type="application\/rss\+xml"[^>]*>/, 'href'), `${origin}/${name}`);
-      if (path.endsWith('/') || path.endsWith('security.html')) assert(html.includes(`<a href="../${name}">RSS`));
-      assert(!html.includes(`rss-${other}.xml`));
-      if (path.endsWith('/') || path.endsWith('security.html'))
+      if (path.endsWith('/') || path.endsWith(files[language].security)) assert(html.includes('<a href="rss.xml">RSS'));
+      assert(!html.includes(`${origin}/${other}/rss.xml`));
+      if (path.endsWith('/') || path.endsWith(files[language].security))
         assert.match(html, language === 'de' ? /Sicherheit und Kryptografie entwickeln sich ständig weiter/ : /Security and cryptography evolve constantly/);
     }
   }
-  await assert.rejects(stat(join(output, 'rss.xml')), { code: 'ENOENT' });
+  for (const old of ['rss.xml', 'rss-de.xml', 'rss-en.xml']) await assert.rejects(stat(join(output, old)), { code: 'ENOENT' });
 });
 
 test('sitemap lists all eight canonical pages and robots.txt announces it', async () => {
@@ -185,11 +175,16 @@ test('Amplify rules preserve old addresses, normalize duplicates and use a real 
   for (const [source, target] of [
     ['/', '/de/'],
     ['/index.html', '/de/'],
-    ['/SECURITY-ARCHITECTURE.html', '/de/security.html'],
-    ['/IMPRINT.html', '/de/imprint.html'],
-    ['/PRIVACY.html', '/de/privacy.html'],
+    ['/SECURITY-ARCHITECTURE.html', '/de/sicherheit.html'],
+    ['/IMPRINT.html', '/de/impressum.html'],
+    ['/PRIVACY.html', '/de/datenschutz.html'],
     ['/de/index.html', '/de/'],
-    ['/en/index.html', '/en/']
+    ['/en/index.html', '/en/'],
+    ['/de/security.html', '/de/sicherheit.html'],
+    ['/de/imprint.html', '/de/impressum.html'],
+    ['/de/privacy.html', '/de/datenschutz.html'],
+    ['/rss-de.xml', '/de/rss.xml'],
+    ['/rss-en.xml', '/en/rss.xml']
   ]) {
     assert(rules.some((rule) => rule.source === source && rule.target === target && rule.status === '301'));
   }
@@ -235,6 +230,13 @@ test('the security language switch preserves the selected section, including leg
   context.location.hash = '#en-keys';
   listener();
   assert.equal(replaced, '../en/security.html#en-keys');
+  context.document.documentElement.lang = 'en';
+  context.location.hash = '#en-files';
+  runInNewContext(script, { ...context });
+  assert.equal(href, '../de/sicherheit.html#de-files');
+  context.location.hash = '#de-login';
+  listener();
+  assert.equal(replaced, '../de/sicherheit.html#de-login');
 });
 
 test('links every published footer to localized legal pages and accurately scopes the privacy policy', async () => {
@@ -242,14 +244,15 @@ test('links every published footer to localized legal pages and accurately scope
     const html = await readFile(filename(path), { encoding: 'utf8' });
     const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
     assert(footer);
-    assert(footer.includes('href="imprint.html"'));
-    assert(footer.includes('href="privacy.html"'));
+    const language = path.split('/')[1];
+    assert(footer.includes(`href="${files[language].imprint}"`));
+    assert(footer.includes(`href="${files[language].privacy}"`));
     assert(footer.includes(path.startsWith('/de/') ? 'Impressum' : 'Legal notice'));
     assert(footer.includes(path.startsWith('/de/') ? 'Datenschutz' : 'Privacy'));
   }
   for (const language of ['de', 'en']) {
-    const imprint = await readFile(filename(`/${language}/imprint.html`), { encoding: 'utf8' });
-    const privacy = await readFile(filename(`/${language}/privacy.html`), { encoding: 'utf8' });
+    const imprint = await readFile(filename(`/${language}/${files[language].imprint}`), { encoding: 'utf8' });
+    const privacy = await readFile(filename(`/${language}/${files[language].privacy}`), { encoding: 'utf8' });
     for (const document of [imprint, privacy]) {
       for (const expected of ['Johanna Herrmann', 'Lahnstr. 8', '51105 Köln', 'mailto:info@video-vault.de', 'demo.video-vault.de'])
         assert(document.includes(expected));
@@ -264,19 +267,19 @@ test('links every published footer to localized legal pages and accurately scope
 });
 
 test('language-specific legal sources contain one language and work offline without JavaScript', async () => {
-  for (const page of ['IMPRINT', 'PRIVACY']) {
+  for (const page of ['imprint', 'privacy']) {
     for (const language of ['de', 'en']) {
       const other = language === 'de' ? 'en' : 'de';
-      const html = await readFile(join(project, `${page}-${language}.html`), { encoding: 'utf8' });
+      const html = await readFile(join(project, language, files[language][page]), { encoding: 'utf8' });
       assert(html.includes(`<html lang="${language}">`));
       assert(html.includes(`id="${language}"`));
       assert(!html.includes(`id="${other}"`));
       assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
       assert(!html.includes('<script'));
       assert(!html.includes(' hidden'));
-      assert(html.includes(`href="${page}-${other}.html"`));
-      assert(html.includes(`href="IMPRINT-${language}.html"`));
-      assert(html.includes(`href="PRIVACY-${language}.html"`));
+      assert(html.includes(`href="../${other}/${files[other][page]}"`));
+      assert(html.includes(`href="${files[language].imprint}"`));
+      assert(html.includes(`href="${files[language].privacy}"`));
       assert(!html.includes('href="IMPRINT.html"'));
       assert(!html.includes('href="PRIVACY.html"'));
     }
@@ -306,8 +309,8 @@ test('the bilingual home source switches its legal footer targets along with the
     localStorage: { getItem: () => null, setItem: () => {} }
   };
   runInNewContext(script, context);
-  assert.equal(links.imprint.href, 'IMPRINT-en.html');
-  assert.equal(links.privacy.href, 'PRIVACY-en.html');
+  assert.equal(links.imprint.href, 'en/imprint.html');
+  assert.equal(links.privacy.href, 'en/privacy.html');
 });
 
 test('missing language source content fails without deleting the last successful build', async () => {

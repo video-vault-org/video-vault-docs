@@ -19,7 +19,7 @@
   },
   {
     "source": "/SECURITY-ARCHITECTURE.html",
-    "target": "/de/security.html",
+    "target": "/de/sicherheit.html",
     "status": "301",
     "condition": null
   },
@@ -49,13 +49,67 @@
   },
   {
     "source": "/IMPRINT.html",
-    "target": "/de/imprint.html",
+    "target": "/de/impressum.html",
     "status": "301",
     "condition": null
   },
   {
     "source": "/PRIVACY.html",
-    "target": "/de/privacy.html",
+    "target": "/de/datenschutz.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/de/security.html",
+    "target": "/de/sicherheit.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/de/imprint.html",
+    "target": "/de/impressum.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/de/privacy.html",
+    "target": "/de/datenschutz.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/rss-de.xml",
+    "target": "/de/rss.xml",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/rss-en.xml",
+    "target": "/en/rss.xml",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/IMPRINT-de.html",
+    "target": "/de/impressum.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/IMPRINT-en.html",
+    "target": "/en/imprint.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/PRIVACY-de.html",
+    "target": "/de/datenschutz.html",
+    "status": "301",
+    "condition": null
+  },
+  {
+    "source": "/PRIVACY-en.html",
+    "target": "/en/privacy.html",
     "status": "301",
     "condition": null
   },
