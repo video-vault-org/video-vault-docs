@@ -40,16 +40,21 @@ Open `http://localhost:8080/de/` or `http://localhost:8080/en/`. This simple ser
 
 ## Security and release RSS feed
 
-Subscribe at **https://video-vault.de/rss.xml**. This is one bilingual RSS 2.0 feed for important releases, security notices and new or revised operating recommendations. Both documents include subscription links and RSS autodiscovery metadata. The build copies `rss.xml` unchanged to `dist/rss.xml`; no backend or external feed service is needed.
+Subscribe to the RSS 2.0 feed in your preferred language:
+
+- German: **https://video-vault.de/rss-de.xml**
+- English: **https://video-vault.de/rss-en.xml**
+
+Both feeds announce important releases, security notices and new or revised operating recommendations. Each published page includes subscription links and RSS autodiscovery metadata for its own language. The bilingual source documents expose both feeds in their metadata. The build copies `rss-de.xml` and `rss-en.xml` unchanged to `dist/`; no backend or external feed service is needed.
 
 To publish an update:
 
-1. Add a new `<item>` at the top of the channel in `rss.xml`, with a German and English title/body and an absolute HTTPS link to the relevant release or documentation.
-2. Assign a new stable, unique `<guid isPermaLink="false">` (for example `urn:uuid:...`) and set `<pubDate>` to the actual publication time in RFC 822 format, such as `Sat, 12 Dec 2026 00:00:00 GMT`. Keep the GUID and publication date unchanged for edits to the same item; use a new item for a new announcement.
-3. Update `<lastBuildDate>` when feed content changes. Keep earlier items so readers can find previous announcements. Escape XML special characters outside CDATA; HTML descriptions belong inside CDATA and must not contain the CDATA terminator.
+1. Add a corresponding new `<item>` at the top of the channel in both `rss-de.xml` and `rss-en.xml`. Use only the respective language in each feed and an absolute HTTPS link to the relevant release or language-specific documentation.
+2. Assign a new stable `<guid isPermaLink="false">` that is unique within each feed (for example `urn:uuid:...`) and set `<pubDate>` to the actual publication time in RFC 822 format, such as `Sat, 12 Dec 2026 00:00:00 GMT`. Keep the GUID and publication date unchanged for edits to the same item; use a new item for a new announcement.
+3. Update `<lastBuildDate>` in each affected feed when its content changes. Keep earlier items so readers can find previous announcements. Escape XML special characters outside CDATA; HTML descriptions belong inside CDATA and must not contain the CDATA terminator.
 4. Run `npm test` and rebuild/deploy. A new application release does not create an RSS item automatically; add the editorial announcement explicitly.
 
-After deployment, verify `/rss.xml` returns the XML feed rather than HTML or a redirect to a language page.
+After deployment, verify `/rss-de.xml` and `/rss-en.xml` return their respective XML feeds rather than HTML or a redirect to a language page.
 
 ## AWS Amplify Hosting
 

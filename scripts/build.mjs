@@ -83,7 +83,7 @@ const metadata = function (language, page, width, height) {
 };
 
 const resourcePaths = function (html) {
-  return html.replace(/(href|src)="(assets\/[^"\n]+|favicon\.ico|styles\.css|rss\.xml)"/g, '$1="../$2"');
+  return html.replace(/(href|src)="(assets\/[^"\n]+|favicon\.ico|styles\.css|rss-(?:de|en)\.xml)"/g, '$1="../$2"');
 };
 
 const navigation = function (language, page, className) {
@@ -96,7 +96,8 @@ const head = function (source, language, page, width, height) {
   const common = match[1]
     .replace(/<title>[\s\S]*?<\/title>/g, '')
     .replace(/<meta\b(?=[^>]*\bname="description")[^>]*>/g, '')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+    .replace(/<link\b(?=[^>]*type="application\/rss\+xml")[^>]*>/g, (tag) => tag.includes(`hreflang="${language}"`) ? tag : '');
   // noinspection HtmlRequiredTitleElement
   return `<head>${resourcePaths(common)}\n${metadata(language, page, width, height)}\n  </head>`;
 };
@@ -149,12 +150,13 @@ const build = async function ({ root = defaultRoot, output = join(root, 'dist') 
   root = resolve(root);
   output = resolve(output);
   if (output !== join(root, 'dist')) throw new Error('Build output must be the project dist directory');
-  const [homeSource, securitySource, css, logo, rss] = await Promise.all([
+  const [homeSource, securitySource, css, logo, rssDe, rssEn] = await Promise.all([
     readFile(join(root, 'index.html'), 'utf8'),
     readFile(join(root, 'SECURITY-ARCHITECTURE.html'), 'utf8'),
     readFile(join(root, 'styles.css'), 'utf8'),
     readFile(join(root, 'assets/og-logo-compact.png')),
-    readFile(join(root, 'rss.xml'), 'utf8')
+    readFile(join(root, 'rss-de.xml'), 'utf8'),
+    readFile(join(root, 'rss-en.xml'), 'utf8')
   ]);
   if (logo.length < 24 || logo.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('OG logo must be a PNG');
   const width = logo.readUInt32BE(16),
@@ -188,7 +190,8 @@ const build = async function ({ root = defaultRoot, output = join(root, 'dist') 
     join(output, '404.html'),
     '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>VideoVault – Seite nicht gefunden / Page not found</title></head><body><h1>Seite nicht gefunden / Page not found</h1><a href="/de/">Deutsch</a> · <a href="/en/">English</a></body></html>\n'
   );
-  await writeFile(join(output, 'rss.xml'), rss);
+  await writeFile(join(output, 'rss-de.xml'), rssDe);
+  await writeFile(join(output, 'rss-en.xml'), rssEn);
   await writeFile(join(output, 'sitemap.xml'), sitemap);
   await writeFile(join(output, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 };
