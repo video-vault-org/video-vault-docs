@@ -64,7 +64,11 @@ test('publishes one complete language per URL with descriptive language-specific
       assert.match(html, language === 'de' ? /Zum Löschen deines eigenen Kontos/ : /Deleting your own account requires/);
       assert.equal((html.match(/<svg\b/g) ?? []).length, 4);
     } else {
-      assert.match(html, /Coming soon/);
+      assert(!html.includes('Coming soon'));
+      assert(!html.includes('coming-soon'));
+      assert(html.includes('href="https://github.com/video-vault-org/video-vault-webapp/releases"'));
+      assert(html.includes('href="https://hub.docker.com/r/johanna1988/videovault"'));
+      assert.match(html, language === 'de' ? /Jetzt verfügbar/ : /Available now/);
       assert.match(html, /https:\/\/demo\.video-vault\.de/);
       assert.match(html, /href="security.html"/);
     }

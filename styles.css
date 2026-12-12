@@ -104,15 +104,15 @@ main {
   letter-spacing: 0.15em;
   margin-bottom: 18px;
 }
-.coming-soon {
+.release-links {
   display: grid;
   gap: 4px;
   margin-bottom: 24px;
   padding: 14px 18px;
-  border: 1px solid #dcc996;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff5da;
-  color: #654b16;
+  background: #edf5ef;
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.5;
 }
