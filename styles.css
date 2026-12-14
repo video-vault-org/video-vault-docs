@@ -517,3 +517,10 @@ button.button {
   border-color: var(--green);
   color: white;
 }
+
+.operators > .rss-intro {
+  margin-bottom: 0;
+}
+.operators > .rss-actions {
+  margin-top: 0;
+}
