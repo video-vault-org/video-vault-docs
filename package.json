@@ -8,6 +8,6 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test scripts/build.spec.mjs"
+    "test": "node --test scripts/*.spec.mjs"
   }
 }

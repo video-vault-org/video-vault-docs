@@ -1,21 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>VideoVault – Sicherheits- und Versionshinweise</title>
+    <title>VideoVault – Releases</title>
     <link>https://video-vault.de/de/</link>
-    <description>Wichtige neue Versionen, Sicherheitshinweise und Betriebsempfehlungen für VideoVault.</description>
+    <description>Updates und neue Releases von VideoVault.</description>
     <language>de</language>
     <atom:link href="https://video-vault.de/de/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sun, 13 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
-      <title>Sicherheits- und Betriebshinweise abonnieren</title>
-      <link>https://video-vault.de/de/sicherheit.html#de-feed</link>
-      <guid isPermaLink="false">urn:uuid:0cdbfe91-e29d-45a3-bd13-39edf3099bc1</guid>
-      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <category>Sicherheit</category>
+      <title>VideoVault 0.1.1</title>
+      <link>https://github.com/video-vault-org/video-vault-webapp/releases/tag/v0.1.1</link>
+      <guid isPermaLink="false">urn:video-vault:release:0.1.1</guid>
+      <pubDate>Sun, 13 Dec 2026 01:18:08 GMT</pubDate>
+      <category>Release</category>
       <description><![CDATA[
-        <p lang="de">Sicherheit und Kryptografie entwickeln sich ständig weiter. Dieser Feed informiert künftig über wichtige neue VideoVault-Versionen, Sicherheitshinweise und neue oder geänderte Empfehlungen zum Betrieb. Die Sicherheitsarchitektur empfiehlt für HTTPS hybriden ML-KEM-Schlüsselaustausch und P-384-Zertifikatsschlüssel; eine ausführliche Anleitung ist dort verlinkt.</p>
-        <p lang="de"><a href="https://video-vault.de/de/sicherheit.html#de-feed">Sicherheitsempfehlungen auf Deutsch lesen</a>.</p>
+        <p lang="de">VideoVault 0.1.1 wurde am 13. Dezember 2026 veröffentlicht.</p>
+        <p lang="de"><a href="https://github.com/video-vault-org/video-vault-webapp/releases/tag/v0.1.1">GitHub-Release und Änderungen</a> · <a href="https://hub.docker.com/r/johanna1988/videovault/tags?name=0.1.1">Docker-Image: johanna1988/videovault:0.1.1</a></p>
+      ]]></description>
+    </item>
+    <item>
+      <title>VideoVault 0.1.0</title>
+      <link>https://github.com/video-vault-org/video-vault-webapp/releases/tag/v0.1.0</link>
+      <guid isPermaLink="false">urn:video-vault:release:0.1.0</guid>
+      <pubDate>Fri, 11 Dec 2026 18:06:44 GMT</pubDate>
+      <category>Release</category>
+      <description><![CDATA[
+        <p lang="de">VideoVault 0.1.0 wurde am 11. Dezember 2026 veröffentlicht.</p>
+        <p lang="de"><a href="https://github.com/video-vault-org/video-vault-webapp/releases/tag/v0.1.0">GitHub-Release und Änderungen</a> · <a href="https://hub.docker.com/r/johanna1988/videovault/tags?name=0.1.0">Docker-Image: johanna1988/videovault:0.1.0</a></p>
       ]]></description>
     </item>
   </channel>

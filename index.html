@@ -9,8 +9,8 @@
     />
     <meta name="theme-color" content="#173e43" />
     <title>VideoVault · Eure Videos. Eure Erinnerungen.</title>
-    <link rel="alternate" type="application/rss+xml" title="VideoVault – Sicherheits- und Versionshinweise" href="https://video-vault.de/de/rss.xml" hreflang="de" />
-    <link rel="alternate" type="application/rss+xml" title="VideoVault – Security and release updates" href="https://video-vault.de/en/rss.xml" hreflang="en" />
+    <link rel="alternate" type="application/rss+xml" title="VideoVault – Releases" href="https://video-vault.de/de/rss.xml" hreflang="de" />
+    <link rel="alternate" type="application/rss+xml" title="VideoVault – Releases" href="https://video-vault.de/en/rss.xml" hreflang="en" />
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
     <link
       rel="icon"
@@ -21,6 +21,7 @@
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="stylesheet" href="styles.css" />
     <script src="language.js" defer></script>
+    <script src="rss-subscribe.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -276,15 +277,28 @@
           beschreiben Einrichtung, Wartung und Schutzmodell im Detail.
         </p>
         <p>
-          Bitte auch die Betriebs-Empfehlungen in der
-          <a href="SECURITY-ARCHITECTURE.html">Sicherheitsarchitektur-Dokumentation</a>
-          berücksichtigen.
+          Bitte berücksichtige auch die Empfehlungen im Kapitel
+          <a href="SECURITY-ARCHITECTURE.html#de-feed">„Verantwortungsvoller Betrieb“ der Sicherheitsarchitektur-Dokumentation</a>.
         </p>
-        <p>
-          Sicherheit und Kryptografie entwickeln sich ständig weiter. Wir empfehlen,
-          auf dem Laufenden zu bleiben: Der <a href="de/rss.xml">RSS-Feed für Sicherheits- und Versionshinweise</a>
-          informiert über wichtige neue Versionen sowie neue oder geänderte Empfehlungen zum Betrieb.
+        <p class="rss-intro">
+          Der RSS-Release-Feed informiert über Updates und neue VideoVault-Versionen.
         </p>
+        <div class="rss-actions">
+          <button type="button" class="button" data-rss-subscribe="de-rss-dialog" hidden>RSS abonnieren</button>
+          <a href="de/rss.xml">RSS-Feed direkt öffnen (XML)</a>
+        </div>
+        <dialog id="de-rss-dialog" class="rss-dialog" lang="de" aria-labelledby="de-rss-title" aria-describedby="de-rss-help">
+          <h3 id="de-rss-title">RSS-Release-Feed abonnieren</h3>
+          <p id="de-rss-help">Füge die Feed-Adresse in deiner RSS-App als neues Abonnement hinzu. Falls verfügbar, kannst du sie über „Teilen“ an eine unterstützte RSS-App übergeben; ein automatisches Abonnieren ist nicht in jeder App verfügbar.</p>
+          <label for="de-rss-address">Feed-Adresse</label>
+          <input id="de-rss-address" data-rss-address readonly value="https://video-vault.de/de/rss.xml" spellcheck="false" />
+          <div class="rss-actions">
+            <button type="button" class="button" data-rss-copy>Adresse kopieren</button>
+            <button type="button" class="button" data-rss-share hidden>Teilen</button>
+            <button type="button" class="button" data-rss-close>Schließen</button>
+          </div>
+          <p data-rss-status role="status" aria-live="polite"></p>
+        </dialog>
       </section>
     </main>
 
@@ -512,14 +526,28 @@
           setup, maintenance and the protection model in detail.
         </p>
         <p>
-          Please also consider the operation-recommendations in the
-          <a href="SECURITY-ARCHITECTURE.html">security architecture documentation</a>.
+          Please also follow the recommendations in the
+          <a href="SECURITY-ARCHITECTURE.html#en-feed">“Responsible operation” chapter of the security architecture documentation</a>.
         </p>
-        <p>
-          Security and cryptography evolve constantly. We recommend staying informed:
-          the <a href="en/rss.xml">RSS feed for security and release updates</a> announces
-          important new releases and new or revised operating recommendations.
+        <p class="rss-intro">
+          The RSS release feed announces updates and new VideoVault releases.
         </p>
+        <div class="rss-actions">
+          <button type="button" class="button" data-rss-subscribe="en-rss-dialog" hidden>Subscribe via RSS</button>
+          <a href="en/rss.xml">Open RSS feed directly (XML)</a>
+        </div>
+        <dialog id="en-rss-dialog" class="rss-dialog" lang="en" aria-labelledby="en-rss-title" aria-describedby="en-rss-help">
+          <h3 id="en-rss-title">Subscribe to the RSS release feed</h3>
+          <p id="en-rss-help">Add the feed address as a new subscription in your RSS app. If available, use “Share” to pass it to a compatible RSS app; automatic subscription is not supported by every app.</p>
+          <label for="en-rss-address">Feed address</label>
+          <input id="en-rss-address" data-rss-address readonly value="https://video-vault.de/en/rss.xml" spellcheck="false" />
+          <div class="rss-actions">
+            <button type="button" class="button" data-rss-copy>Copy address</button>
+            <button type="button" class="button" data-rss-share hidden>Share</button>
+            <button type="button" class="button" data-rss-close>Close</button>
+          </div>
+          <p data-rss-status role="status" aria-live="polite"></p>
+        </dialog>
       </section>
     </main>
     <footer class="site-footer">
