@@ -41,18 +41,18 @@ Open `http://localhost:8080/de/` or `http://localhost:8080/en/`. This simple ser
 - SEO titles, descriptions and the production origin (`https://video-vault.de`) are defined in `scripts/build.mjs`. Update redirect domains too if the public domain changes.
 - Run tests and rebuild after edits. Do not edit `dist/` manually; it is regenerated and excluded from Git.
 
-## Security and release RSS feed
+## Release RSS feed
 
 Subscribe to the RSS 2.0 feed in your preferred language:
 
 - German: **https://video-vault.de/de/rss.xml**
 - English: **https://video-vault.de/en/rss.xml**
 
-Both feeds announce important releases, security notices and new or revised operating recommendations. Each published page includes RSS autodiscovery metadata for its own language; the home pages also provide visible subscription links. The bilingual source documents expose both feeds in their metadata. The build copies `de/rss.xml` and `en/rss.xml` unchanged to their respective language folders in `dist/`; no backend or external feed service is needed.
+Both feeds announce updates and new VideoVault releases. Home pages provide an accessible subscription dialog with a feed address, clipboard action and sharing on supported devices; the direct XML link remains usable without JavaScript. Each published page includes RSS autodiscovery metadata for its own language; the home pages also provide visible subscription links. The bilingual source documents expose both feeds in their metadata. The build copies `de/rss.xml` and `en/rss.xml` unchanged to their respective language folders in `dist/`; no backend or external feed service is needed.
 
 To publish an update:
 
-1. Add a corresponding new `<item>` at the top of the channel in both `de/rss.xml` and `en/rss.xml`. Use only the respective language in each feed and an absolute HTTPS link to the relevant release or language-specific documentation.
+1. Add a corresponding new `<item>` at the top of the channel in both `de/rss.xml` and `en/rss.xml`. Use only the respective language in each feed, link the item to its GitHub Release, and include the release version, date and Docker image link in its HTML description.
 2. Assign a new stable `<guid isPermaLink="false">` that is unique within each feed (for example `urn:uuid:...`) and set `<pubDate>` to the actual publication time in RFC 822 format, such as `Sat, 12 Dec 2026 00:00:00 GMT`. Keep the GUID and publication date unchanged for edits to the same item; use a new item for a new announcement.
 3. Update `<lastBuildDate>` in each affected feed when its content changes. Keep earlier items so readers can find previous announcements. Escape XML special characters outside CDATA; HTML descriptions belong inside CDATA and must not contain the CDATA terminator.
 4. Run `npm test` and rebuild/deploy. A new application release does not create an RSS item automatically; add the editorial announcement explicitly.

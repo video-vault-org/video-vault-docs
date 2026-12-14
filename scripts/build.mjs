@@ -128,7 +128,9 @@ const head = function (source, language, page, width, height) {
 };
 
 const home = function (source, language, width, height, page = 'home') {
-  const content = element(source, new RegExp(`<main\\b[^>]*\\bid="${language}"[^>]*>`), 'main').replace(/ data-content-language="[^"]+"| hidden(?=[\s>])/g, '');
+  const content = element(source, new RegExp(`<main\\b[^>]*\\bid="${language}"[^>]*>`), 'main')
+    .replace(/ data-content-language="[^"]+"/g, '')
+    .replace(/^(<main\b[^>]*?) hidden(?=[\s>])/, '$1');
   const header = element(source, /<header\b[^>]*class="site-header"[^>]*>/, 'header').replace(
     element(source, /<div\b[^>]*class="languages"[^>]*>/, 'div'),
     navigation(language, page, 'languages')
@@ -151,7 +153,7 @@ const home = function (source, language, width, height, page = 'home') {
     .replaceAll('href="../index.html"', 'href="index.html"')
     .replaceAll('href="index.html#en"', 'href="index.html"')
     .replaceAll('href="./"', 'href="index.html"');
-  return `<!doctype html>\n<html lang="${language}" prefix="og: https://ogp.me/ns#">\n  ${head(source, language, page, width, height)}\n<body>\n${body}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${language}" prefix="og: https://ogp.me/ns#">\n  ${head(source, language, page, width, height)}\n<body>\n${body}\n${page === 'home' ? '<script src="../rss-subscribe.js" defer></script>\n' : ''}</body>\n</html>\n`;
 };
 
 const security = function (source, language, width, height) {
@@ -224,6 +226,7 @@ const build = async function ({ root = defaultRoot, output = join(root, 'dist') 
   await cp(join(root, 'assets'), join(output, 'assets'), { recursive: true });
   await cp(join(root, 'favicon.ico'), join(output, 'favicon.ico'));
   await cp(join(root, 'security-navigation.js'), join(output, 'security-navigation.js'));
+  await cp(join(root, 'rss-subscribe.js'), join(output, 'rss-subscribe.js'));
   await writeFile(join(output, 'styles.css'), languageCss, { encoding: 'utf8' });
   for (const [name, html] of rendered) {
     await mkdir(dirname(join(output, name)), { recursive: true });

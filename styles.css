@@ -457,3 +457,62 @@ figcaption {
 
 .languages a {display:inline-block;text-decoration:none;font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);}
 .languages a[aria-current="page"] {background:var(--green);color:white;}
+
+.rss-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+.rss-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.rss-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+.rss-dialog h3 {
+  margin-top: 0;
+}
+.rss-dialog label {
+  display: block;
+  font-weight: 650;
+}
+.rss-dialog input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: white;
+  color: var(--ink);
+}
+.rss-dialog input:focus-visible {
+  outline: 3px solid #ba6c21;
+  outline-offset: 3px;
+}
+button.button {
+  font: inherit;
+  cursor: pointer;
+}
+.rss-actions button.button {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.rss-actions button[data-rss-subscribe],
+.rss-actions button[data-rss-copy] {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}

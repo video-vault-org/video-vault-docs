@@ -19,7 +19,7 @@ let output;
 
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'vault-docs-seo-'));
-  for (const name of ['index.html', 'SECURITY-ARCHITECTURE.html', 'de', 'en', 'language.js', 'styles.css', 'favicon.ico', 'security-navigation.js', 'assets'])
+  for (const name of ['index.html', 'SECURITY-ARCHITECTURE.html', 'de', 'en', 'language.js', 'styles.css', 'favicon.ico', 'security-navigation.js', 'rss-subscribe.js', 'assets'])
     await cp(join(project, name), join(root, name), { recursive: true });
   output = join(root, 'dist');
   await build({ root });
@@ -129,7 +129,8 @@ test('publishes separate German and English RSS feeds and links each page to its
     assert(feed.includes(`<language>${language}</language>`));
     assert(feed.includes(`<atom:link href="${origin}/${name}" rel="self" type="application/rss+xml"`));
     const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
-    assert(items.length > 0);
+    assert.equal(items.length, 2);
+    assert.deepEqual(items.map((item) => item.match(/<title>VideoVault ([^<]+)<\/title>/)?.[1]), ['0.1.1', '0.1.0']);
     const identifiers = new Set();
     for (const item of items) {
       const identifier = item.match(/<guid isPermaLink="false">([^<]+)<\/guid>/)?.[1];
@@ -138,14 +139,14 @@ test('publishes separate German and English RSS feeds and links each page to its
       assert(Number.isFinite(Date.parse(item.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1])));
       assert(item.includes(`lang="${language}"`));
       assert(!item.includes(`lang="${other}"`));
-      const targets = [item.match(/<link>([^<]+)<\/link>/)?.[1], ...[...item.matchAll(/href="(https:\/\/video-vault\.de[^"\s]+)"/g)].map((match) => match[1])];
-      for (const link of targets) {
-        const target = new URL(link);
-        assert.equal(target.origin, origin);
-        assert(target.pathname.startsWith(`/${language}/`));
-        const destination = await readFile(filename(target.pathname), { encoding: 'utf8' });
-        if (target.hash) assert(destination.includes(`id="${target.hash.slice(1)}"`));
-      }
+      const version = item.match(/<title>VideoVault ([^<]+)<\/title>/)[1];
+      const github = `https://github.com/video-vault-org/video-vault-webapp/releases/tag/v${version}`;
+      const docker = `https://hub.docker.com/r/johanna1988/videovault/tags?name=${version}`;
+      assert(item.includes(`<link>${github}</link>`));
+      assert(item.includes(`href="${github}"`));
+      assert(item.includes(`href="${docker}"`));
+      assert(item.includes(`johanna1988/videovault:${version}`));
+      assert(item.includes(version === '0.1.1' ? 'Sun, 13 Dec 2026 01:18:08 GMT' : 'Fri, 11 Dec 2026 18:06:44 GMT'));
     }
     for (const path of paths.filter((path) => path.startsWith(`/${language}/`))) {
       const html = await readFile(filename(path), { encoding: 'utf8' });
@@ -153,8 +154,8 @@ test('publishes separate German and English RSS feeds and links each page to its
       assert.equal(attribute(html, /<link\b[^>]*type="application\/rss\+xml"[^>]*>/, 'href'), `${origin}/${name}`);
       assert(!html.includes(`${origin}/${other}/rss.xml`));
       if (path.endsWith('/')) {
-        assert(html.includes('<a href="rss.xml">RSS'));
-        assert.match(html, language === 'de' ? /Sicherheit und Kryptografie entwickeln sich ständig weiter/ : /Security and cryptography evolve constantly/);
+        assert(html.includes('href="rss.xml"'));
+        assert.match(html, language === 'de' ? /RSS-Release-Feed informiert über Updates/ : /RSS release feed announces updates/);
       } else if (path.endsWith(files[language].security)) {
         const chapter = html.match(new RegExp(`<section id="${language}-feed"[\\s\\S]*?</section>`))?.[0];
         assert(chapter);
@@ -165,6 +166,24 @@ test('publishes separate German and English RSS feeds and links each page to its
     }
   }
   for (const old of ['rss.xml', 'rss-de.xml', 'rss-en.xml']) await assert.rejects(stat(join(output, old)), { code: 'ENOENT' });
+});
+
+test('home pages link directly to responsible operation and provide localized RSS dialogs with a no-JavaScript fallback', async () => {
+  for (const language of ['de', 'en']) {
+    const html = await readFile(join(output, language, 'index.html'), { encoding: 'utf8' });
+    const other = language === 'de' ? 'en' : 'de';
+    assert(html.includes(`href="${files[language].security}#${language}-feed"`));
+    assert.match(html, language === 'de' ? /„Verantwortungsvoller Betrieb“ der Sicherheitsarchitektur-Dokumentation/ : /“Responsible operation” chapter of the security architecture documentation/);
+    assert(html.includes(`data-rss-subscribe="${language}-rss-dialog" hidden`));
+    assert(!html.includes(`id="${other}-rss-dialog"`));
+    assert(html.includes(`aria-labelledby="${language}-rss-title"`));
+    assert(html.includes(`value="https://video-vault.de/${language}/rss.xml"`));
+    assert(html.includes('data-rss-share hidden'));
+    assert(html.includes('data-rss-status role="status"'));
+    assert(html.includes('<script src="../rss-subscribe.js" defer></script>'));
+    assert(html.includes('href="rss.xml"'));
+  }
+  assert.equal(await readFile(join(output, 'rss-subscribe.js'), { encoding: 'utf8' }), await readFile(join(project, 'rss-subscribe.js'), { encoding: 'utf8' }));
 });
 
 test('sitemap lists all eight canonical pages and robots.txt announces it', async () => {
