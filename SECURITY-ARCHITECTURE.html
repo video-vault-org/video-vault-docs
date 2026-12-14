@@ -359,7 +359,7 @@
             <a href="#de-overview">01 · Was VideoVault schützt</a><a href="#de-keys">02 · Welche Schlüssel welche Aufgabe haben</a><a href="#de-bootstrap">03 · Passwort, Salt und Login-Nachweis</a
             ><a href="#de-envelope">04 · Wie dein Konto die Archivschlüssel schützt</a><a href="#de-login">05 · Anmeldung und Berechtigungen</a><a href="#de-lifecycle">06 · Einladungen und Änderungen am Konto</a
             ><a href="#de-files">07 · Wie Videos und Vorschaubilder verschlüsselt werden</a><a href="#de-text">08 · Titel, Beschreibungen und Kommentare</a><a href="#de-metadata">09 · Integrität, sichtbare Daten und Löschmarkierungen</a
-            ><a href="#de-limits">10 · Auf deinem Gerät: Schutz und Grenzen</a><a href="#de-feed">11 · Sicherheitsrisiken und Empfehlungen</a><a href="#de-references">12 · Begriffe und Verfahren zum Nachschlagen</a>
+            ><a href="#de-limits">10 · Auf deinem Gerät: Schutz und Grenzen</a><a href="#de-feed">11 · Verantwortungsvoller Betrieb</a><a href="#de-references">12 · Begriffe und Verfahren zum Nachschlagen</a>
           </nav>
           <article>
             <section id="de-overview" aria-labelledby="de-overview-title">
@@ -838,115 +838,9 @@
               </p>
             </section>
             <section id="de-feed" aria-labelledby="de-quantum-title">
-              <h2 id="de-quantum-title">11 · Sicherheitsrisiken und Empfehlungen</h2>
+              <h2 id="de-quantum-title">11 · Verantwortungsvoller Betrieb</h2>
               <p>
-                Stand <strong>14. Dezember 2026</strong>: Die folgenden Beispiele betreffen je nach Versionsstand und Konfiguration den Betrieb von VideoVault. Sie sind keine vollständige Schwachstellenliste und keine Feststellung, dass jede Installation betroffen ist. Genannte Fix-Versionen beheben die jeweils beschriebenen Fehler, garantieren aber keine allgemeine Fehlerfreiheit; für spätere Meldungen und Distributionspakete sind die verlinkten Herstellerangaben maßgeblich.
-              </p>
-              <ul>
-                <li>
-                  <h3>HTTPS, SSH und Anmeldeschlüssel absichern</h3>
-                  <p>
-                    Stand Dezember 2026 gibt es Berichte über mögliche neue Schwächen klassischer asymmetrischer Verfahren, insbesondere P-256; ein praktisch nutzbarer Komplettbruch ist anhand öffentlich verfügbarer Details nicht belegt. Für den Transportschutz empfiehlt sich die Umstellung auf aktuell empfohlene Verfahren und deren regelmäßige Neubewertung.
-                  </p>
-                  <p>
-                    VideoVault verwendet für seine eigene Ende-zu-Ende-Verschlüsselung und Integritätsprüfung symmetrische Verfahren; HTTPS und Zertifikate hängen von Browser und vorgeschaltetem Proxy ab.
-                  </p>
-                  <p>
-                    Für HTTPS empfehlen wir hybriden ML-KEM-Schlüsselaustausch wie <code>X25519MLKEM768</code> sowie ECDSA-Zertifikate mit eigenem P-384-Schlüssel; P-384 ist dabei kein Post-Quantum-Signaturverfahren. Konfigurationsbeispiele für Caddy, nginx und Traefik, Schritte zur Zertifikatsneuausstellung und Prüfungen beschreibt die <a href="https://gist.github.com/johanna-herrmann/a06130bec8c85b408bd4b3468a1a12c2">Anleitung zu ML-KEM und P-384</a>.
-                  </p>
-                  <p>
-                    <strong>Google Chrome</strong> plant, ab dem <strong>15. März 2027</strong> öffentlich vertraute Zertifikatsketten abzulehnen, wenn darin ein Schlüssel einer Zertifizierungsstelle (CA) ECDSA P-256 verwendet. Die Regel betrifft Ketten zu einer Root-CA im Chrome Root Store; lokal vertraute private PKIs sind ausgenommen. Der Schlüssel des eigenen Website-Zertifikats ist von dieser konkreten Regel nicht betroffen, sollte aber wie oben empfohlen ebenfalls auf P-384 umgestellt werden. <strong>Let’s Encrypt</strong> ist von dieser CA-Schlüssel-Regel nicht betroffen: Seine ECDSA-Root- und Zwischenzertifikate verwenden P-384, seine RSA-Ketten verwenden RSA. Der eigene Website-Schlüssel wird unabhängig davon durch den ACME-Client gewählt.
-                  </p>
-                  <h4>SSH-Zugänge zum Server</h4>
-                  <p>
-                    Halte OpenSSH auf Client und Server aktuell und bevorzuge hybriden Schlüsselaustausch wie <code>mlkem768x25519-sha256</code> oder <code>sntrup761x25519-sha512</code>. Der Post-Quantum-Anteil schützt auch bei einer späteren Schwächung des klassischen Anteils und erschwert das Entschlüsseln heute aufgezeichneter Verbindungen. Prüfe mit <code>ssh -vvv</code>, was tatsächlich ausgehandelt wird; beide Seiten müssen ein geeignetes Verfahren unterstützen.
-                  </p>
-                  <p>
-                    Server- und persönliche Anmeldeschlüssel sind davon getrennt. Als vorsorgliche klassische Alternative angesichts der Berichte zu P-256 und Ed25519 empfehlen wir für neue Schlüssel ECDSA P-384 oder RSA mit mindestens 3072 Bit und SHA-2-Signaturen statt SHA-1. Beide sind nicht post-quantum-sicher; hybrider Schlüsselaustausch macht diese Signaturen nicht automatisch quantensicher. Prüfe bei künftigen Updates erneut, welche geprüften Post-Quantum-Signaturen unterstützt werden. Verwende pro Person eigene Schlüssel, sichere private Schlüsseldateien mit einer starken Passphrase und überprüfe den Server-Fingerabdruck über einen unabhängigen vertrauenswürdigen Weg.
-                  </p>
-                  <p>
-                    Hardware-Schlüssel mit PIN und Berührungsbestätigung, soweit unterstützt, erschweren Schlüsseldiebstahl und unbemerkte Nutzung. Prüfe aber das Verfahren: <code>ecdsa-sk</code> verwendet P-256, <code>ed25519-sk</code> Ed25519; Hardware behebt keine mathematische Schwäche. Eine getrennte PIV-/Smartcard-Funktion kann je nach Gerät P-384 oder RSA ermöglichen. Bei YubiKeys erfordert RSA mit 3072 oder 4096 Bit im PIV-Modul beispielsweise Firmware 5.7 oder neuer. Bewahre einen Ersatzzugang getrennt auf und teste neue Schlüssel in einer zweiten Sitzung, bevor du alte sperrst oder Algorithmen deaktivierst.
-                  </p>
-                  <h4>Passkeys für Betreiberkonten bei anderen Diensten (Beispiel: Verwaltungsoberfläche des genutzten VPS)</h4>
-                  <p>
-                    Nutze Passkeys, wo der Dienst sie unterstützt: Ihre Bindung an die richtige Website schützt vor vielen Phishing-Angriffen, und es wird kein wiederverwendbares Passwort übertragen. Bevorzuge eine Anmeldung mit Geräte-PIN oder Biometrie und halte Browser, Betriebssystem und Passkey-Anbieter aktuell. Viele Passkeys verwenden P-256; die aktuellen Berichte sind deshalb auch hier relevant, belegen aber keinen allgemein praktisch nutzbaren Angriff auf alle Passkeys. Ein pauschaler Wechsel zurück zu Passwörtern würde den Phishing-Schutz aufgeben.
-                  </p>
-                  <p>
-                    Wo Dienst und Authentikator es gemeinsam unterstützen, ist P-384 eine vorsorgliche klassische Alternative; langfristig sind unterstützte, geprüfte Post-Quantum-Signaturen anzustreben. Die Algorithmuswahl hängt von Dienst, Browser und Authentikator ab und lässt sich als Nutzer häufig nicht erzwingen. Stärkeres HTTPS ändert die Kurve eines bestehenden Passkeys nicht; ein Wechsel kann eine neue Registrierung erfordern. Sichere bei synchronisierten Passkeys auch das Konto des Synchronisierungsanbieters ab und bewahre einen zweiten registrierten Authentikator oder Wiederherstellungscodes getrennt auf. VideoVault selbst bietet derzeit keine Passkey-Anmeldung; gemeint sind etwa Hosting-, GitHub- und E-Mail-Konten der Betreiber.
-                  </p>
-                  <p>
-                    Quellen: <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Google Chrome: geplante P-256-CA-Regel</a>, <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: Einordnung der aktuellen Berichte</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: Empfehlungen zu Zertifikatsschlüsseln</a> sowie <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS und Post-Quantum-Schlüsselaustausch</a>; <a href="https://www.openssh.org/pq.html">OpenSSH: Post-Quantum-Schlüsselaustausch</a>, <a href="https://man.openbsd.org/ssh-keygen.1">OpenSSH: Schlüssel und Fingerabdrücke</a>, <a href="https://developers.yubico.com/SSH/">Yubico: SSH und Hardware-Schlüssel</a>, <a href="https://developers.yubico.com/PIV/Introduction/YubiKey_and_PIV.html">Yubico: PIV-Verfahren und Firmware</a>, <a href="https://www.w3.org/TR/webauthn-3/">W3C: WebAuthn und unterstützte Algorithmen</a>, <a href="https://fidoalliance.org/national-cyber-security-centre-ncsc-passkeys-are-more-secure-than-traditional-ways-to-log-in/">NCSC/FIDO Alliance: Passkeys und Phishing-Schutz</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>OpenSSH: regreSSHion und Paketstände</h3>
-                  <p>
-                    Die Serverlücke <code>CVE-2024-6387</code> (regreSSHion) kann unter betroffenen Bedingungen eine Anmeldung umgehen und fremden Code ausführen lassen; stärkere Schlüssel allein beheben sie nicht. Bei Ubuntu zählen zurückportierte Sicherheitskorrekturen: Ubuntu 24.04 enthält den Fix ab <code>1:9.6p1-3ubuntu13.3</code>, Ubuntu 22.04 ab <code>1:8.9p1-3ubuntu0.10</code>; Ubuntu 20.04 ist von dieser Lücke nicht betroffen. Prüfe Ubuntu-Version und Paketstand mit <code>cat /etc/os-release</code> und <code>dpkg-query -W openssh-server</code>. Diese Grenzen gelten für Ubuntu-Pakete, nicht für selbst kompilierte Installationen. Nach Updates muss auch der laufende Dienst den korrigierten Stand verwenden.
-                  </p>
-                  <p>
-                    Quellen: <a href="https://ubuntu.com/security/CVE-2024-6387">Ubuntu: Betroffenheit und korrigierte Pakete</a>, <a href="https://ubuntu.com/security/notices/USN-6859-1">Ubuntu-Sicherheitshinweis USN-6859-1</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Node.js und das Docker-Basisimage aktuell halten</h3>
-                  <p>
-                    Die Node.js-Sicherheitsupdates vom 9. Dezember 2026, darunter <code>26.15.0</code>, beheben unter anderem einen aus der Ferne auslösbaren HTTP/2-Absturz (<code>CVE-2026-143941</code>) und TLS-Prüfungsfehler. Der HTTP/2-Fall setzt <code>respondWithFD()</code> voraus und entspricht nicht dem normalen VideoVault-Betrieb mit HTTP/1.1 zwischen Proxy und Backend. Andere Einträge sind ebenfalls anhand ihrer Voraussetzungen zu bewerten. Prüfe die tatsächlich laufende Version, bei Compose etwa mit <code>docker compose exec app node -p process.version</code>.
-                  </p>
-                  <p>
-                    Das Docker-Basisimage von VideoVault ist per Digest festgelegt. Neue Sicherheitskorrekturen gelangen erst durch einen aktualisierten Basisimage-Digest, Neubau und Veröffentlichung in das Anwendungsimage; Updates des Hosts ändern dessen enthaltene Pakete nicht. Ein npm-Audit erfasst weder diese Betriebssystempakete noch den separat betriebenen Proxy.
-                  </p>
-                  <p>
-                    Quellen: <a href="https://nodejs.org/en/blog/vulnerability/december-2026-security-releases">Node.js: Sicherheitsupdates vom Dezember 2026</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Caddy: Dateiauslieferung und Proxy-Updates</h3>
-                  <p>
-                    Bei Caddy bis einschließlich <code>2.11.7</code> können private Zertifikatsschlüssel öffentlich erreichbar werden, wenn <code>HOME</code> und <code>XDG_DATA_HOME</code> fehlen und <code>file_server</code> das Arbeitsverzeichnis ausliefert (<code>GHSA-jf74-f69g-hcj9</code>). Die Korrektur ist in <code>2.11.8</code> enthalten; <code>2.11.9</code> ergänzt weitere Korrekturen. Ein reiner Reverse-Proxy ohne diese Dateiauslieferung ist von diesem konkreten Fehler nicht betroffen. Trenne öffentliche Dateien grundsätzlich von Schlüsseln, Datenbank und Konfiguration.
-                  </p>
-                  <p>
-                    Quellen: <a href="https://github.com/caddyserver/caddy/security/advisories/GHSA-jf74-f69g-hcj9">Caddy: unbeabsichtigte Schlüsselauslieferung</a>, <a href="https://github.com/caddyserver/caddy/releases/tag/v2.11.9">Caddy 2.11.9</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>nginx: Request-Verarbeitung, TLS und HTTP/2</h3>
-                  <p>
-                    Bekannte nginx-Lücken betreffen unter anderem Speicherfehler beim Verwerfen von Request-Bodies (<code>CVE-2026-137663</code>) und die HTTP/2-Flusskontrolle (<code>CVE-2026-123007</code>). Sie sind auch für Reverse-Proxys zu prüfen; das Abschalten von HTTP/3 beseitigt HTTP/2- oder Request-Verarbeitungsfehler nicht. Der Request-Body-Fehler ist in den Upstream-Zweigen ab <code>1.30.9</code> beziehungsweise <code>1.31.11</code> behoben; der genannte HTTP/2-Fehler bereits ab <code>1.30.7</code> beziehungsweise <code>1.31.9</code>. Bei Distributionspaketen sind deren Sicherheitsmeldungen und vollständige Paketversionen maßgeblich.
-                  </p>
-                  <p>
-                    Quellen: <a href="https://nginx.org/en/security_advisories.html">nginx: offizielle Sicherheitsmeldungen</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Apache HTTP Server: HTTP/2-Module aktualisieren</h3>
-                  <p>
-                    Die kritische Lücke <code>CVE-2026-119618</code> in <code>mod_http2</code> kann Speicher beschädigen und Codeausführung ermöglichen. Betroffen sind Upstream-Versionen <code>2.4.55–2.4.70</code>; die Korrektur ist in <code>2.4.71</code> enthalten. Version <code>2.4.72</code> behebt weitere Fehler, darunter HTTP/2-Abstürze durch <code>CVE-2026-138785</code>. Bei aktiviertem HTTP/2 ist das auch für einen VideoVault-Reverse-Proxy relevant. PHP-, LDAP- oder andere modulspezifische Meldungen sind anhand der tatsächlich aktivierten Module zu prüfen; Distributoren können Fixes zurückportieren.
-                  </p>
-                  <p>
-                    Quellen: <a href="https://httpd.apache.org/security/vulnerabilities_24.html">Apache: offizielle Sicherheitsmeldungen für HTTP Server 2.4</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Traefik: Speicherüberlastung durch Kompression</h3>
-                  <p>
-                    In betroffenen Traefik-v3-Versionen kann ein nicht angemeldeter Angreifer bei aktivierter <code>Compress</code>-Middleware mit vielen langsam gelesenen Antworten den Speicher erschöpfen. Die zstd-Lücke <code>GHSA-x5pf-cqh3-2gv8</code> ist im 3.7-Zweig ab <code>3.7.18</code> behoben; die zusätzliche Brotli-Lücke <code>GHSA-3rh5-223h-cpwr</code> ab <code>3.7.20</code> beziehungsweise im 3.8-Zweig ab <code>3.8.0</code>. Ohne diese Middleware besteht dieser konkrete Angriffsweg nicht. Kompression verschlüsselter Videodaten bringt ohnehin keinen sinnvollen Größenvorteil.
-                  </p>
-                  <p>
-                    Quellen: <a href="https://github.com/traefik/traefik/security/advisories/GHSA-x5pf-cqh3-2gv8">Traefik: zstd-Speicherüberlastung</a>, <a href="https://github.com/traefik/traefik/security/advisories/GHSA-3rh5-223h-cpwr">Traefik: Brotli-Speicherüberlastung</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Browser als Teil der Sicherheitsgrenze</h3>
-                  <p>
-                    Aktuelle Browser-Sicherheitsmeldungen umfassen Speicherfehler, Sandbox-Ausbrüche und Verletzungen der Trennung zwischen Websites. Beispielsweise behebt Firefox <code>162</code> laut Mozilla mehrere solcher Fehler; verwende eine aktuell gepflegte Browser-Version mit ihren Sicherheitsupdates. VideoVault entschlüsselt im Browser, und während der Nutzung liegen Master-Schlüssel im Arbeitsspeicher. Ein kompromittierter Browser kann daher die Ende-zu-Ende-Verschlüsselung unterlaufen, ohne AES selbst anzugreifen. Server-Updates oder stärkere Zertifikatsschlüssel ersetzen Browser- und Betriebssystem-Updates nicht.
-                  </p>
-                  <p>
-                    Quellen: <a href="https://www.mozilla.org/en-US/security/advisories/">Mozilla: laufende Sicherheitsmeldungen</a>, <a href="https://www.mozilla.org/en-US/security/advisories/mfsa2026-136/">Mozilla: Korrekturen in Firefox 162</a>.
-                  </p>
-                </li>
-              </ul>
-              <p>
-                Sicherheit und Kryptografie entwickeln sich ständig weiter. Wir empfehlen, auf dem Laufenden zu bleiben: Abonniere den <a href="de/rss.xml">RSS-Feed für Sicherheits- und Versionshinweise</a>, um wichtige neue Versionen sowie neue oder geänderte Empfehlungen zum Betrieb zu erhalten.
+                Halte VideoVault sowie Betriebssystem, Container-Basisimage, Node.js, OpenSSH, Reverse-Proxy (etwa Caddy, nginx, Apache oder Traefik), Datenbank und Browser mit Sicherheitsupdates aktuell. Informiere dich regelmäßig auf den offiziellen Sicherheitsseiten der Hersteller und in vertrauenswürdigen Quellen im Netz über mögliche Schwachstellen und neue Empfehlungen, die deine eingesetzten Komponenten betreffen. Prüfe die Relevanz für deine Versionen und Konfiguration und behebe zutreffende Probleme zeitnah durch Updates oder geeignete Konfigurationsänderungen.
               </p>
             </section>
             <section id="de-references" aria-labelledby="de-references-title">
@@ -1006,7 +900,7 @@
             <a href="#en-overview">01 · What VideoVault protects</a><a href="#en-keys">02 · The purpose of each key</a><a href="#en-bootstrap">03 · Passwords, salts and sign-in proof</a
             ><a href="#en-envelope">04 · How your account protects the archive keys</a><a href="#en-login">05 · Sign-in and permissions</a><a href="#en-lifecycle">06 · Invitations and account changes</a
             ><a href="#en-files">07 · How videos and thumbnails are encrypted</a><a href="#en-text">08 · Titles, descriptions and comments</a><a href="#en-metadata">09 · Integrity, visible data and deletion markers</a
-            ><a href="#en-limits">10 · On your device: protection and limits</a><a href="#en-feed">11 · Security risks and recommendations</a><a href="#en-references">12 · Terms and algorithms at a glance</a>
+            ><a href="#en-limits">10 · On your device: protection and limits</a><a href="#en-feed">11 · Responsible operation</a><a href="#en-references">12 · Terms and algorithms at a glance</a>
           </nav>
           <article>
             <section id="en-overview" aria-labelledby="en-overview-title">
@@ -1448,115 +1342,9 @@
               </p>
             </section>
             <section id="en-feed" aria-labelledby="en-quantum-title">
-              <h2 id="en-quantum-title">11 · Security risks and recommendations</h2>
+              <h2 id="en-quantum-title">11 · Responsible operation</h2>
               <p>
-                As of <strong>December 14, 2026</strong>, the following examples concern VideoVault operation depending on software versions and configuration. They are neither a complete vulnerability list nor a finding that every installation is affected. Listed fixed versions address the respective issues, not all possible flaws; consult the linked vendor guidance for later advisories and distribution packages.
-              </p>
-              <ul>
-                <li>
-                  <h3>Protecting HTTPS, SSH and authentication keys</h3>
-                  <p>
-                    As of December 2026, reports describe possible new weaknesses in traditional asymmetric algorithms, particularly P-256; publicly available details do not establish a practical complete break. Transport protection should move to currently recommended algorithms and be reassessed regularly.
-                  </p>
-                  <p>
-                    VideoVault uses symmetric algorithms for its own end-to-end encryption and integrity checks; HTTPS and certificates depend on the browser and upstream proxy.
-                  </p>
-                  <p>
-                    For HTTPS, we recommend hybrid ML-KEM key exchange such as <code>X25519MLKEM768</code> and ECDSA certificates with a P-384 server key; P-384 is not a post-quantum signature algorithm. The <a href="https://gist.github.com/johanna-herrmann/a06130bec8c85b408bd4b3468a1a12c2">ML-KEM and P-384 guide</a> provides configuration examples for Caddy, nginx and Traefik, certificate reissuance steps and verification instructions.
-                  </p>
-                  <p>
-                    <strong>Google Chrome</strong> plans to reject publicly trusted certificate chains containing a certification authority (CA) key using ECDSA P-256 from <strong>March 15, 2027</strong>. The rule applies to chains leading to a root in the Chrome Root Store; locally trusted private PKIs are excluded. It does not apply to the key in the website’s own certificate, which should nevertheless be changed to P-384 as recommended above. <strong>Let’s Encrypt</strong> is not affected by this CA-key rule: its ECDSA root and intermediate certificates use P-384, while its RSA chains use RSA. The website’s own key is selected independently by the ACME client.
-                  </p>
-                  <h4>SSH access to the server</h4>
-                  <p>
-                    Keep OpenSSH up to date on clients and servers and prefer hybrid key exchange such as <code>mlkem768x25519-sha256</code> or <code>sntrup761x25519-sha512</code>. The post-quantum component provides protection even if the classical component is weakened later, making it harder to decrypt connections recorded today. Use <code>ssh -vvv</code> to check what is actually negotiated; both sides must support a suitable algorithm.
-                  </p>
-                  <p>
-                    Server and personal authentication keys are separate from key exchange. As a precautionary classical alternative in light of reports concerning P-256 and Ed25519, we recommend ECDSA P-384 or RSA with at least 3072 bits and SHA-2 signatures rather than SHA-1 for new keys. Neither is post-quantum-secure; hybrid key exchange does not automatically make these signatures quantum-resistant. Reassess support for reviewed post-quantum signatures with future updates. Give each person their own keys, protect private key files with a strong passphrase and verify the server fingerprint through an independent trusted channel.
-                  </p>
-                  <p>
-                    Hardware keys with a PIN and touch confirmation, where supported, make key theft and unnoticed use harder. Check the algorithm, however: <code>ecdsa-sk</code> uses P-256 and <code>ed25519-sk</code> uses Ed25519; hardware cannot fix a mathematical weakness. A separate PIV/smartcard application may support P-384 or RSA depending on the device. For example, RSA with 3072 or 4096 bits in a YubiKey’s PIV application requires firmware 5.7 or later. Store a backup access method separately and test new keys in a second session before revoking old keys or disabling algorithms.
-                  </p>
-                  <h4>Passkeys for operators’ accounts at other services (e. g. admin panel of the used VPS)</h4>
-                  <p>
-                    Use passkeys where a service supports them: binding authentication to the correct website protects against many phishing attacks, and no reusable password is transmitted. Prefer authentication requiring a device PIN or biometrics, and keep browsers, operating systems and passkey providers up to date. Many passkeys use P-256, so the recent reports are relevant here too, but do not establish a generally practical attack against all passkeys. Switching indiscriminately back to passwords would sacrifice phishing protection.
-                  </p>
-                  <p>
-                    Where the service and authenticator both support it, P-384 is a precautionary classical alternative; supported, reviewed post-quantum signatures should be the longer-term goal. Algorithm selection depends on the service, browser and authenticator and often cannot be forced by the user. Stronger HTTPS does not change an existing passkey’s curve; switching may require a new registration. For synced passkeys, also secure the synchronization provider account, and keep a second registered authenticator or recovery codes separately. VideoVault itself does not currently offer passkey authentication; this recommendation concerns operators’ hosting, GitHub and email accounts, for example.
-                  </p>
-                  <p>
-                    Sources: <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Google Chrome: planned P-256 CA restrictions</a>, <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: assessment of recent reports</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: certificate key recommendations</a>, and <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS and post-quantum key exchange</a>; <a href="https://www.openssh.org/pq.html">OpenSSH: post-quantum key exchange</a>, <a href="https://man.openbsd.org/ssh-keygen.1">OpenSSH: keys and fingerprints</a>, <a href="https://developers.yubico.com/SSH/">Yubico: SSH and hardware keys</a>, <a href="https://developers.yubico.com/PIV/Introduction/YubiKey_and_PIV.html">Yubico: PIV algorithms and firmware</a>, <a href="https://www.w3.org/TR/webauthn-3/">W3C: WebAuthn and supported algorithms</a>, <a href="https://fidoalliance.org/national-cyber-security-centre-ncsc-passkeys-are-more-secure-than-traditional-ways-to-log-in/">NCSC/FIDO Alliance: passkeys and phishing resistance</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>OpenSSH: regreSSHion and package versions</h3>
-                  <p>
-                    The server vulnerability <code>CVE-2024-6387</code> (regreSSHion) can bypass authentication and allow arbitrary code execution under affected conditions; stronger keys alone do not fix it. Ubuntu backports security fixes: Ubuntu 24.04 includes the fix from <code>1:9.6p1-3ubuntu13.3</code>, Ubuntu 22.04 from <code>1:8.9p1-3ubuntu0.10</code>; Ubuntu 20.04 is not affected by this vulnerability. Check the Ubuntu release and package version with <code>cat /etc/os-release</code> and <code>dpkg-query -W openssh-server</code>. These thresholds apply to Ubuntu packages, not custom builds. Running services must also use the corrected code after updates.
-                  </p>
-                  <p>
-                    Sources: <a href="https://ubuntu.com/security/CVE-2024-6387">Ubuntu: affected releases and fixed packages</a>, <a href="https://ubuntu.com/security/notices/USN-6859-1">Ubuntu security notice USN-6859-1</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Keep Node.js and the Docker base image up to date</h3>
-                  <p>
-                    The Node.js security updates of December 9, 2026, including <code>26.15.0</code>, fix issues including a remotely triggered HTTP/2 crash (<code>CVE-2026-143941</code>) and TLS validation flaws. The HTTP/2 case requires <code>respondWithFD()</code> and does not match normal VideoVault operation with HTTP/1.1 between proxy and backend. Other advisories also need assessment against their prerequisites. Check the actual running version, for example with <code>docker compose exec app node -p process.version</code> when using Compose.
-                  </p>
-                  <p>
-                    VideoVault pins its Docker base image by digest. New security fixes reach the application image only through an updated base-image digest, rebuild and publication; host updates do not change the packages inside it. An npm audit covers neither these operating-system packages nor the separately operated proxy.
-                  </p>
-                  <p>
-                    Sources: <a href="https://nodejs.org/en/blog/vulnerability/december-2026-security-releases">Node.js: December 2026 security updates</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Caddy: file serving and proxy updates</h3>
-                  <p>
-                    In Caddy through <code>2.11.7</code>, private certificate keys can become publicly accessible when <code>HOME</code> and <code>XDG_DATA_HOME</code> are absent and <code>file_server</code> serves the working directory (<code>GHSA-jf74-f69g-hcj9</code>). The fix is included in <code>2.11.8</code>; <code>2.11.9</code> adds further corrections. A reverse proxy without this file-serving configuration is not affected by this particular flaw. Keep public files separate from keys, databases and configuration.
-                  </p>
-                  <p>
-                    Sources: <a href="https://github.com/caddyserver/caddy/security/advisories/GHSA-jf74-f69g-hcj9">Caddy: unintended private-key exposure</a>, <a href="https://github.com/caddyserver/caddy/releases/tag/v2.11.9">Caddy 2.11.9</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>nginx: request processing, TLS and HTTP/2</h3>
-                  <p>
-                    Known nginx vulnerabilities include memory errors when discarding request bodies (<code>CVE-2026-137663</code>) and in HTTP/2 flow control (<code>CVE-2026-123007</code>). Assess them for reverse proxies too; disabling HTTP/3 does not remove HTTP/2 or request-processing flaws. The request-body flaw is fixed in the upstream branches from <code>1.30.9</code> and <code>1.31.11</code> respectively; the HTTP/2 flaw is already fixed from <code>1.30.7</code> and <code>1.31.9</code> respectively. For distribution packages, consult the distribution’s security notices and full package versions.
-                  </p>
-                  <p>
-                    Sources: <a href="https://nginx.org/en/security_advisories.html">nginx: official security advisories</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Apache HTTP Server: update HTTP/2 modules</h3>
-                  <p>
-                    The critical <code>mod_http2</code> vulnerability <code>CVE-2026-119618</code> can corrupt memory and enable code execution. Affected upstream versions are <code>2.4.55–2.4.70</code>; the fix is included in <code>2.4.71</code>. Version <code>2.4.72</code> fixes additional issues, including HTTP/2 crashes caused by <code>CVE-2026-138785</code>. With HTTP/2 enabled, this matters for a VideoVault reverse proxy too. Assess PHP, LDAP and other module-specific advisories against the modules actually enabled; distributions may backport fixes.
-                  </p>
-                  <p>
-                    Sources: <a href="https://httpd.apache.org/security/vulnerabilities_24.html">Apache: official HTTP Server 2.4 security advisories</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Traefik: memory exhaustion through compression</h3>
-                  <p>
-                    In affected Traefik v3 versions with the <code>Compress</code> middleware enabled, an unauthenticated attacker can exhaust memory by keeping many slowly read responses in flight. The zstd flaw <code>GHSA-x5pf-cqh3-2gv8</code> is fixed in the 3.7 branch from <code>3.7.18</code>; the additional Brotli flaw <code>GHSA-3rh5-223h-cpwr</code> from <code>3.7.20</code>, or <code>3.8.0</code> in the 3.8 branch. This particular attack path does not apply without the middleware. Compressing encrypted video data offers no useful size reduction anyway.
-                  </p>
-                  <p>
-                    Sources: <a href="https://github.com/traefik/traefik/security/advisories/GHSA-x5pf-cqh3-2gv8">Traefik: zstd memory exhaustion</a>, <a href="https://github.com/traefik/traefik/security/advisories/GHSA-3rh5-223h-cpwr">Traefik: Brotli memory exhaustion</a>.
-                  </p>
-                </li>
-                <li>
-                  <h3>Browsers are part of the security boundary</h3>
-                  <p>
-                    Recent browser security advisories include memory errors, sandbox escapes and failures of isolation between websites. For example, Mozilla reports fixes for several such issues in Firefox <code>162</code>; use a currently maintained browser version with its security updates. VideoVault decrypts in the browser, and master keys reside in memory during use. A compromised browser can therefore undermine end-to-end encryption without attacking AES itself. Server updates or stronger certificate keys do not replace browser and operating-system updates.
-                  </p>
-                  <p>
-                    Sources: <a href="https://www.mozilla.org/en-US/security/advisories/">Mozilla: ongoing security advisories</a>, <a href="https://www.mozilla.org/en-US/security/advisories/mfsa2026-136/">Mozilla: fixes in Firefox 162</a>.
-                  </p>
-                </li>
-              </ul>
-              <p>
-                Security and cryptography evolve constantly. We recommend staying informed: subscribe to the <a href="en/rss.xml">RSS feed for security and release updates</a> for important new releases and new or revised operating recommendations.
+                Keep VideoVault and its operating system, container base image, Node.js, OpenSSH, reverse proxy (such as Caddy, nginx, Apache or Traefik), database and browsers up to date with security patches. Regularly check official vendor security pages and trustworthy online sources for potential vulnerabilities and new recommendations affecting the components you use. Assess their relevance to your versions and configuration, and address applicable issues promptly through updates or suitable configuration changes.
               </p>
             </section>
             <section id="en-references" aria-labelledby="en-references-title">

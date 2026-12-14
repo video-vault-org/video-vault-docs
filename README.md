@@ -48,7 +48,7 @@ Subscribe to the RSS 2.0 feed in your preferred language:
 - German: **https://video-vault.de/de/rss.xml**
 - English: **https://video-vault.de/en/rss.xml**
 
-Both feeds announce important releases, security notices and new or revised operating recommendations. Each published page includes subscription links and RSS autodiscovery metadata for its own language. The bilingual source documents expose both feeds in their metadata. The build copies `de/rss.xml` and `en/rss.xml` unchanged to their respective language folders in `dist/`; no backend or external feed service is needed.
+Both feeds announce important releases, security notices and new or revised operating recommendations. Each published page includes RSS autodiscovery metadata for its own language; the home pages also provide visible subscription links. The bilingual source documents expose both feeds in their metadata. The build copies `de/rss.xml` and `en/rss.xml` unchanged to their respective language folders in `dist/`; no backend or external feed service is needed.
 
 To publish an update:
 

@@ -151,10 +151,17 @@ test('publishes separate German and English RSS feeds and links each page to its
       const html = await readFile(filename(path), { encoding: 'utf8' });
       assert.equal((html.match(/<link\b[^>]*type="application\/rss\+xml"[^>]*>/g) ?? []).length, 1);
       assert.equal(attribute(html, /<link\b[^>]*type="application\/rss\+xml"[^>]*>/, 'href'), `${origin}/${name}`);
-      if (path.endsWith('/') || path.endsWith(files[language].security)) assert(html.includes('<a href="rss.xml">RSS'));
       assert(!html.includes(`${origin}/${other}/rss.xml`));
-      if (path.endsWith('/') || path.endsWith(files[language].security))
+      if (path.endsWith('/')) {
+        assert(html.includes('<a href="rss.xml">RSS'));
         assert.match(html, language === 'de' ? /Sicherheit und Kryptografie entwickeln sich ständig weiter/ : /Security and cryptography evolve constantly/);
+      } else if (path.endsWith(files[language].security)) {
+        const chapter = html.match(new RegExp(`<section id="${language}-feed"[\\s\\S]*?</section>`))?.[0];
+        assert(chapter);
+        assert.match(chapter, language === 'de' ? /Verantwortungsvoller Betrieb/ : /Responsible operation/);
+        assert(!chapter.includes('rss.xml'));
+        assert(!chapter.includes('CVE-'));
+      }
     }
   }
   for (const old of ['rss.xml', 'rss-de.xml', 'rss-en.xml']) await assert.rejects(stat(join(output, old)), { code: 'ENOENT' });
