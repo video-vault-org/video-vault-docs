@@ -841,7 +841,7 @@
               <h2 id="de-quantum-title">11 · Kryptografische Risiken und Empfehlungen</h2>
               <ul>
                 <li>
-                  <h3>HTTPS mit ML-KEM und P-384 absichern</h3>
+                  <h3>HTTPS, SSH und Anmeldeschlüssel absichern</h3>
                   <p>
                     Stand Dezember 2026 gibt es Berichte über mögliche neue Schwächen klassischer asymmetrischer Verfahren, insbesondere P-256; ein praktisch nutzbarer Komplettbruch ist anhand öffentlich verfügbarer Details nicht belegt. Für den Transportschutz empfiehlt sich die Umstellung auf aktuell empfohlene Verfahren und deren regelmäßige Neubewertung.
                   </p>
@@ -854,8 +854,25 @@
                   <p>
                     <strong>Google Chrome</strong> plant, ab dem <strong>15. März 2027</strong> öffentlich vertraute Zertifikatsketten abzulehnen, wenn darin ein Schlüssel einer Zertifizierungsstelle (CA) ECDSA P-256 verwendet. Die Regel betrifft Ketten zu einer Root-CA im Chrome Root Store; lokal vertraute private PKIs sind ausgenommen. Der Schlüssel des eigenen Website-Zertifikats ist von dieser konkreten Regel nicht betroffen, sollte aber wie oben empfohlen ebenfalls auf P-384 umgestellt werden. <strong>Let’s Encrypt</strong> ist von dieser CA-Schlüssel-Regel nicht betroffen: Seine ECDSA-Root- und Zwischenzertifikate verwenden P-384, seine RSA-Ketten verwenden RSA. Der eigene Website-Schlüssel wird unabhängig davon durch den ACME-Client gewählt.
                   </p>
+                  <h4>SSH-Zugänge zum Server</h4>
                   <p>
-                    Quellen: <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Google Chrome: geplante P-256-CA-Regel</a>, <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: Einordnung der aktuellen Berichte</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: Empfehlungen zu Zertifikatsschlüsseln</a> sowie <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS und Post-Quantum-Schlüsselaustausch</a>.
+                    Halte OpenSSH auf Client und Server aktuell und bevorzuge hybriden Schlüsselaustausch wie <code>mlkem768x25519-sha256</code> oder <code>sntrup761x25519-sha512</code>. Der Post-Quantum-Anteil schützt auch bei einer späteren Schwächung des klassischen Anteils und erschwert das Entschlüsseln heute aufgezeichneter Verbindungen. Prüfe mit <code>ssh -vvv</code>, was tatsächlich ausgehandelt wird; beide Seiten müssen ein geeignetes Verfahren unterstützen.
+                  </p>
+                  <p>
+                    Server- und persönliche Anmeldeschlüssel sind davon getrennt. Als vorsorgliche klassische Alternative angesichts der Berichte zu P-256 und Ed25519 empfehlen wir für neue Schlüssel ECDSA P-384 oder RSA mit mindestens 3072 Bit und SHA-2-Signaturen statt SHA-1. Beide sind nicht post-quantum-sicher; hybrider Schlüsselaustausch macht diese Signaturen nicht automatisch quantensicher. Prüfe bei künftigen Updates erneut, welche geprüften Post-Quantum-Signaturen unterstützt werden. Verwende pro Person eigene Schlüssel, sichere private Schlüsseldateien mit einer starken Passphrase und überprüfe den Server-Fingerabdruck über einen unabhängigen vertrauenswürdigen Weg.
+                  </p>
+                  <p>
+                    Hardware-Schlüssel mit PIN und Berührungsbestätigung, soweit unterstützt, erschweren Schlüsseldiebstahl und unbemerkte Nutzung. Prüfe aber das Verfahren: <code>ecdsa-sk</code> verwendet P-256, <code>ed25519-sk</code> Ed25519; Hardware behebt keine mathematische Schwäche. Eine getrennte PIV-/Smartcard-Funktion kann je nach Gerät P-384 oder RSA ermöglichen. Bei YubiKeys erfordert RSA mit 3072 oder 4096 Bit im PIV-Modul beispielsweise Firmware 5.7 oder neuer. Bewahre einen Ersatzzugang getrennt auf und teste neue Schlüssel in einer zweiten Sitzung, bevor du alte sperrst oder Algorithmen deaktivierst.
+                  </p>
+                  <h4>Passkeys für Betreiberkonten bei anderen Diensten (Beispiel: Verwaltungsoberfläche des genutzten VPS)</h4>
+                  <p>
+                    Nutze Passkeys, wo der Dienst sie unterstützt: Ihre Bindung an die richtige Website schützt vor vielen Phishing-Angriffen, und es wird kein wiederverwendbares Passwort übertragen. Bevorzuge eine Anmeldung mit Geräte-PIN oder Biometrie und halte Browser, Betriebssystem und Passkey-Anbieter aktuell. Viele Passkeys verwenden P-256; die aktuellen Berichte sind deshalb auch hier relevant, belegen aber keinen allgemein praktisch nutzbaren Angriff auf alle Passkeys. Ein pauschaler Wechsel zurück zu Passwörtern würde den Phishing-Schutz aufgeben.
+                  </p>
+                  <p>
+                    Wo Dienst und Authentikator es gemeinsam unterstützen, ist P-384 eine vorsorgliche klassische Alternative; langfristig sind unterstützte, geprüfte Post-Quantum-Signaturen anzustreben. Die Algorithmuswahl hängt von Dienst, Browser und Authentikator ab und lässt sich als Nutzer häufig nicht erzwingen. Stärkeres HTTPS ändert die Kurve eines bestehenden Passkeys nicht; ein Wechsel kann eine neue Registrierung erfordern. Sichere bei synchronisierten Passkeys auch das Konto des Synchronisierungsanbieters ab und bewahre einen zweiten registrierten Authentikator oder Wiederherstellungscodes getrennt auf. VideoVault selbst bietet derzeit keine Passkey-Anmeldung; gemeint sind etwa Hosting-, GitHub- und E-Mail-Konten der Betreiber.
+                  </p>
+                  <p>
+                    Quellen: <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Google Chrome: geplante P-256-CA-Regel</a>, <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: Einordnung der aktuellen Berichte</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: Empfehlungen zu Zertifikatsschlüsseln</a> sowie <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS und Post-Quantum-Schlüsselaustausch</a>; <a href="https://www.openssh.org/pq.html">OpenSSH: Post-Quantum-Schlüsselaustausch</a>, <a href="https://man.openbsd.org/ssh-keygen.1">OpenSSH: Schlüssel und Fingerabdrücke</a>, <a href="https://developers.yubico.com/SSH/">Yubico: SSH und Hardware-Schlüssel</a>, <a href="https://developers.yubico.com/PIV/Introduction/YubiKey_and_PIV.html">Yubico: PIV-Verfahren und Firmware</a>, <a href="https://www.w3.org/TR/webauthn-3/">W3C: WebAuthn und unterstützte Algorithmen</a>, <a href="https://fidoalliance.org/national-cyber-security-centre-ncsc-passkeys-are-more-secure-than-traditional-ways-to-log-in/">NCSC/FIDO Alliance: Passkeys und Phishing-Schutz</a>.
                   </p>
                 </li>
               </ul>
@@ -1365,7 +1382,7 @@
               <h2 id="en-quantum-title">11 · Cryptographic risks and recommendations</h2>
               <ul>
                 <li>
-                  <h3>Protecting HTTPS with ML-KEM and P-384</h3>
+                  <h3>Protecting HTTPS, SSH and authentication keys</h3>
                   <p>
                     As of December 2026, reports describe possible new weaknesses in traditional asymmetric algorithms, particularly P-256; publicly available details do not establish a practical complete break. Transport protection should move to currently recommended algorithms and be reassessed regularly.
                   </p>
@@ -1378,8 +1395,25 @@
                   <p>
                     <strong>Google Chrome</strong> plans to reject publicly trusted certificate chains containing a certification authority (CA) key using ECDSA P-256 from <strong>March 15, 2027</strong>. The rule applies to chains leading to a root in the Chrome Root Store; locally trusted private PKIs are excluded. It does not apply to the key in the website’s own certificate, which should nevertheless be changed to P-384 as recommended above. <strong>Let’s Encrypt</strong> is not affected by this CA-key rule: its ECDSA root and intermediate certificates use P-384, while its RSA chains use RSA. The website’s own key is selected independently by the ACME client.
                   </p>
+                  <h4>SSH access to the server</h4>
                   <p>
-                    Sources: <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Google Chrome: planned P-256 CA restrictions</a>, <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: assessment of recent reports</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: certificate key recommendations</a>, and <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS and post-quantum key exchange</a>.
+                    Keep OpenSSH up to date on clients and servers and prefer hybrid key exchange such as <code>mlkem768x25519-sha256</code> or <code>sntrup761x25519-sha512</code>. The post-quantum component provides protection even if the classical component is weakened later, making it harder to decrypt connections recorded today. Use <code>ssh -vvv</code> to check what is actually negotiated; both sides must support a suitable algorithm.
+                  </p>
+                  <p>
+                    Server and personal authentication keys are separate from key exchange. As a precautionary classical alternative in light of reports concerning P-256 and Ed25519, we recommend ECDSA P-384 or RSA with at least 3072 bits and SHA-2 signatures rather than SHA-1 for new keys. Neither is post-quantum-secure; hybrid key exchange does not automatically make these signatures quantum-resistant. Reassess support for reviewed post-quantum signatures with future updates. Give each person their own keys, protect private key files with a strong passphrase and verify the server fingerprint through an independent trusted channel.
+                  </p>
+                  <p>
+                    Hardware keys with a PIN and touch confirmation, where supported, make key theft and unnoticed use harder. Check the algorithm, however: <code>ecdsa-sk</code> uses P-256 and <code>ed25519-sk</code> uses Ed25519; hardware cannot fix a mathematical weakness. A separate PIV/smartcard application may support P-384 or RSA depending on the device. For example, RSA with 3072 or 4096 bits in a YubiKey’s PIV application requires firmware 5.7 or later. Store a backup access method separately and test new keys in a second session before revoking old keys or disabling algorithms.
+                  </p>
+                  <h4>Passkeys for operators’ accounts at other services (e. g. admin panel of the used VPS)</h4>
+                  <p>
+                    Use passkeys where a service supports them: binding authentication to the correct website protects against many phishing attacks, and no reusable password is transmitted. Prefer authentication requiring a device PIN or biometrics, and keep browsers, operating systems and passkey providers up to date. Many passkeys use P-256, so the recent reports are relevant here too, but do not establish a generally practical attack against all passkeys. Switching indiscriminately back to passwords would sacrifice phishing protection.
+                  </p>
+                  <p>
+                    Where the service and authenticator both support it, P-384 is a precautionary classical alternative; supported, reviewed post-quantum signatures should be the longer-term goal. Algorithm selection depends on the service, browser and authenticator and often cannot be forced by the user. Stronger HTTPS does not change an existing passkey’s curve; switching may require a new registration. For synced passkeys, also secure the synchronization provider account, and keep a second registered authenticator or recovery codes separately. VideoVault itself does not currently offer passkey authentication; this recommendation concerns operators’ hosting, GitHub and email accounts, for example.
+                  </p>
+                  <p>
+                    Sources: <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Google Chrome: planned P-256 CA restrictions</a>, <a href="https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html">Bruce Schneier: assessment of recent reports</a>, <a href="https://letsencrypt.org/2026/12/03/crypto-algorithms">Let’s Encrypt: certificate key recommendations</a>, and <a href="https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data">NCSC: TLS and post-quantum key exchange</a>; <a href="https://www.openssh.org/pq.html">OpenSSH: post-quantum key exchange</a>, <a href="https://man.openbsd.org/ssh-keygen.1">OpenSSH: keys and fingerprints</a>, <a href="https://developers.yubico.com/SSH/">Yubico: SSH and hardware keys</a>, <a href="https://developers.yubico.com/PIV/Introduction/YubiKey_and_PIV.html">Yubico: PIV algorithms and firmware</a>, <a href="https://www.w3.org/TR/webauthn-3/">W3C: WebAuthn and supported algorithms</a>, <a href="https://fidoalliance.org/national-cyber-security-centre-ncsc-passkeys-are-more-secure-than-traditional-ways-to-log-in/">NCSC/FIDO Alliance: passkeys and phishing resistance</a>.
                   </p>
                 </li>
               </ul>
