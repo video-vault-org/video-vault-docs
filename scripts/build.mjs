@@ -216,18 +216,13 @@ const build = async function ({ root = defaultRoot, output = join(root, 'dist') 
   const redirectPage = (target, englishTarget) =>
     `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VideoVault</title><link rel="canonical" href="${origin}${target}"><meta http-equiv="refresh" content="0;url=.${target}"></head><body><p><a href=".${target}">VideoVault · Deutsch</a> · <a href=".${englishTarget}">English</a></p></body></html>\n`;
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${languages.flatMap((language) => Object.keys(pages).map((page) => `  <url><loc>${url(language, page)}</loc></url>`)).join('\n')}\n</urlset>\n`;
-  const languageCss =
-    css
-      .replaceAll('.languages button {', '.languages button, .languages a {')
-      .replaceAll('.languages button[aria-pressed="true"] {', '.languages button[aria-pressed="true"], .languages a[aria-current="page"] {') +
-    '\n.languages a {display:inline-block;text-decoration:none}\n';
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
   await cp(join(root, 'assets'), join(output, 'assets'), { recursive: true });
   await cp(join(root, 'favicon.ico'), join(output, 'favicon.ico'));
   await cp(join(root, 'security-navigation.js'), join(output, 'security-navigation.js'));
   await cp(join(root, 'rss-subscribe.js'), join(output, 'rss-subscribe.js'));
-  await writeFile(join(output, 'styles.css'), languageCss, { encoding: 'utf8' });
+  await writeFile(join(output, 'styles.css'), css, { encoding: 'utf8' });
   for (const [name, html] of rendered) {
     await mkdir(dirname(join(output, name)), { recursive: true });
     await writeFile(join(output, name), html, { encoding: 'utf8' });

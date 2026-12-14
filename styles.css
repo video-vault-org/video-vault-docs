@@ -67,25 +67,31 @@ main {
 }
 .languages {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: #e8eee7;
-  border: 1px solid var(--line);
-  border-radius: 99px;
+  gap: 8px;
+  font: 0.9rem/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-.languages button {
+.languages button,
+.languages a {
+  display: inline-block;
   font: inherit;
-  font-size: 14px;
-  border: 0;
-  padding: 7px 16px;
-  border-radius: 99px;
-  background: transparent;
-  color: var(--ink);
   cursor: pointer;
+  border: 1px solid #c3d5d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #172d39;
+  padding: 8px 22px;
+  text-decoration: none;
 }
-.languages button[aria-pressed="true"] {
+.languages button[aria-pressed="true"],
+.languages a[aria-current="page"] {
   color: white;
-  background: var(--ink);
+  background: #096e67;
+  border-color: #096e67;
+}
+.languages button:focus-visible,
+.languages a:focus-visible {
+  outline: 3px solid #e9a33d;
+  outline-offset: 4px;
 }
 .hero {
   padding: 80px 40px 74px;
@@ -388,6 +394,7 @@ figcaption {
     font-size: 16px;
   }
   .site-header {
+    flex-wrap: wrap;
     padding: 18px 20px;
     gap: 10px;
   }
@@ -398,10 +405,6 @@ figcaption {
   .site-header .brand img {
     width: 32px;
     height: 32px;
-  }
-  .languages button {
-    font-size: 12px;
-    padding: 6px 9px;
   }
   .hero {
     padding: 42px 20px;
@@ -455,8 +458,6 @@ figcaption {
 .legal address {font-style: normal; line-height: 1.7;}
 .legal p {overflow-wrap: anywhere;}
 
-.languages a {display:inline-block;text-decoration:none;font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);}
-.languages a[aria-current="page"] {background:var(--green);color:white;}
 
 .rss-actions {
   display: flex;
