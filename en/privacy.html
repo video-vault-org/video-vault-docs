@@ -75,13 +75,16 @@
         </p>
         <p>
           The demo stores the selected language (<code>videovault.demo.language</code>) and appearance (<code>videovault.demo.theme</code>) in local browser
-          storage. A service worker caches public app and sample files (<code>videovault-demo-…</code>) so that the demo can be loaded again and partly used
+          storage. It also remembers your favourites (<code>videovault.demo.favorites</code>), sort order
+          (<code>videovault.demo.order</code>) and the playback position and duration of each sample video you watch (<code>videovault.demo.position:…</code>).
+          This lets you return to your selection and pick up where you left off. These details stay in your browser.
+          A service worker caches public app and sample files (<code>videovault-demo-…</code>) so that the demo can be loaded again and partly used
           offline. These stores are not used for advertising recognition or user profiling. Processing provides the selected appearance and offline
           functionality; insofar as strictly necessary for those functions, device storage/access is based on section 25(2)(2) of the German TDDDG and, for
           personal data, additionally Article 6(1)(f) GDPR.
         </p>
         <p>
-          Language and appearance settings remain until site data is deleted. Old demo caches are replaced when a new service worker activates; current caches
+          These settings and playback data remain until site data is deleted. Old demo caches are replaced when a new service worker activates; current caches
           may persist until removed by the browser or by you. You can remove site data and service workers in your browser settings, which also removes saved
           preferences and offline files. If you open the bilingual documentation source files directly, <code>video-vault-docs-language</code> may additionally
           store your selected language; this does not apply to the normally published language pages.
