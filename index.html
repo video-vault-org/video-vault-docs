@@ -271,7 +271,12 @@
             <p>
               Über „Ordner importieren“ wählen Editoren einen Ordner mit
               <code>videos.json</code> und den darin genannten Videos und Bildern.
-              Ein Beispiel zeigt die App direkt im Dialog. Ihr seht den Fortschritt
+              Der Dialog zeigt ein Beispiel mit den Feldern eures Archivs.
+              Verwendet <code>title</code> für den Videotitel und tragt alle
+              Metadaten unter <code>meta</code> mit den gezeigten Feldschlüsseln ein.
+              Bei Mehrfachfeldern gehören die Werte in eine Liste, auch wenn
+              es nur einen gibt, etwa <code>["Berlin"]</code>.
+              Ihr seht den Fortschritt
               je Video und insgesamt. Fehlerhafte Einträge und erkannte Duplikate
               werden übersprungen.
             </p>
@@ -558,7 +563,11 @@
             <p>
               Editors can use “Import folder” to select a folder containing
               <code>videos.json</code> and the video and image files it lists.
-              The dialog includes a sample file. Follow progress for each video
+              The dialog shows an example with the fields configured for your archive.
+              Use <code>title</code> for the video title and put all metadata
+              under <code>meta</code> using the field keys shown.
+              For multi-value fields, use a list even for a single value,
+              such as <code>["Berlin"]</code>. Follow progress for each video
               and for the entire import. Invalid entries and detected duplicates
               are skipped.
             </p>
