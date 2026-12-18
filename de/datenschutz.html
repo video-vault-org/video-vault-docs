@@ -79,14 +79,17 @@
         </p>
         <p>
           Die Demo speichert die gewählte Sprache (<code>videovault.demo.language</code>) und die gewählte Darstellung (<code>videovault.demo.theme</code>) im
-          lokalen Browser-Speicher. Ein Service Worker legt öffentliche App- und Beispieldateien im Browser-Cache (<code>videovault-demo-…</code>) ab, damit die
+          lokalen Browser-Speicher. Dort merkt sie sich auch die ausgewählten Favoriten (<code>videovault.demo.favorites</code>), die Sortierung
+          (<code>videovault.demo.order</code>) und je abgespieltem Beispielvideo die Wiedergabeposition und Dauer (<code>videovault.demo.position:…</code>).
+          So kannst du die Auswahl erneut aufrufen und an derselben Stelle weiterschauen. Diese Angaben bleiben in deinem Browser.
+          Ein Service Worker legt öffentliche App- und Beispieldateien im Browser-Cache (<code>videovault-demo-…</code>) ab, damit die
           Demo erneut und teilweise offline geladen werden kann. Diese Speicher werden nicht zur Wiedererkennung für Werbung oder zur Erstellung von
           Nutzerprofilen verwendet. Die Verarbeitung erfolgt zur Bereitstellung der gewählten Darstellung und der Offline-Funktion; soweit hierfür unbedingt
           erforderlich, ist die Grundlage für den Endgerätezugriff § 25 Abs. 2 Nr. 2 TDDDG, bei personenbezogenen Daten zusätzlich Art. 6 Abs. 1 Buchst. f
           DSGVO.
         </p>
         <p>
-          Sprache und Darstellung bleiben bis zum Löschen der Website-Daten gespeichert. Alte Demo-Caches werden bei Aktivierung eines neuen Service Workers
+          Diese Einstellungen und Wiedergabedaten bleiben bis zum Löschen der Website-Daten gespeichert. Alte Demo-Caches werden bei Aktivierung eines neuen Service Workers
           ersetzt; aktuelle Caches können bis zur Entfernung durch den Browser oder durch dich bestehen bleiben. Über die Browser-Einstellungen kannst du
           Website-Daten und Service Worker entfernen; gespeicherte Einstellungen und Offline-Dateien gehen dabei verloren. Falls du die zweisprachigen
           Quelldokumente der Doku direkt öffnest, kann dort außerdem <code>video-vault-docs-language</code> zur Speicherung der gewählten Sprache verwendet

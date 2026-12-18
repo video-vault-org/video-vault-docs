@@ -75,7 +75,7 @@ test('publishes one complete language per URL with descriptive language-specific
       assert(!html.includes('coming-soon'));
       assert(html.includes('href="https://github.com/video-vault-org/video-vault-webapp/releases"'));
       assert(html.includes('href="https://hub.docker.com/r/johanna1988/videovault"'));
-      assert.match(html, language === 'de' ? /Jetzt verfügbar/ : /Available now/);
+      assert(html.includes(`0.2.1 <strong>${language === 'de' ? 'Jetzt verfügbar' : 'Available now'}</strong>`));
       assert.match(html, /https:\/\/demo\.video-vault\.de/);
       assert(html.includes(`href="${files[language].security}"`));
     }
@@ -129,8 +129,13 @@ test('publishes separate German and English RSS feeds and links each page to its
     assert(feed.includes(`<language>${language}</language>`));
     assert(feed.includes(`<atom:link href="${origin}/${name}" rel="self" type="application/rss+xml"`));
     const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
-    assert.equal(items.length, 2);
-    assert.deepEqual(items.map((item) => item.match(/<title>VideoVault ([^<]+)<\/title>/)?.[1]), ['0.1.1', '0.1.0']);
+    const releases = {
+      '0.2.1': 'Fri, 18 Dec 2026 09:47:01 GMT',
+      '0.2.0': 'Fri, 18 Dec 2026 08:21:03 GMT',
+      '0.1.1': 'Sun, 13 Dec 2026 01:18:08 GMT',
+      '0.1.0': 'Fri, 11 Dec 2026 18:06:44 GMT'
+    };
+    assert.deepEqual(items.map((item) => item.match(/<title>VideoVault ([^<]+)<\/title>/)?.[1]), Object.keys(releases));
     const identifiers = new Set();
     for (const item of items) {
       const identifier = item.match(/<guid isPermaLink="false">([^<]+)<\/guid>/)?.[1];
@@ -146,7 +151,7 @@ test('publishes separate German and English RSS feeds and links each page to its
       assert(item.includes(`href="${github}"`));
       assert(item.includes(`href="${docker}"`));
       assert(item.includes(`johanna1988/videovault:${version}`));
-      assert(item.includes(version === '0.1.1' ? 'Sun, 13 Dec 2026 01:18:08 GMT' : 'Fri, 11 Dec 2026 18:06:44 GMT'));
+      assert(item.includes(`<pubDate>${releases[version]}</pubDate>`));
     }
     for (const path of paths.filter((path) => path.startsWith(`/${language}/`))) {
       const html = await readFile(filename(path), { encoding: 'utf8' });
