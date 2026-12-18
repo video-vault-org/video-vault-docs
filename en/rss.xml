@@ -6,7 +6,7 @@
     <description>Updates and new releases of VideoVault.</description>
     <language>en</language>
     <atom:link href="https://video-vault.de/en/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Fri, 18 Dec 2026 09:47:01 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 09:58:01 GMT</lastBuildDate>
     <item>
       <title>VideoVault 0.2.1</title>
       <link>https://github.com/video-vault-org/video-vault-webapp/releases/tag/v0.2.1</link>
