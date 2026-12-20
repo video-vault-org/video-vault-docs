@@ -130,7 +130,7 @@ test('publishes separate German and English RSS feeds and links each page to its
     assert(feed.includes(`<atom:link href="${origin}/${name}" rel="self" type="application/rss+xml"`));
     const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => match[1]);
     const releases = {
-      '0.2.2': 'Sun, 20 Dec 2026 20:55:16 GMT',
+      '0.2.2': 'Sun, 20 Dec 2026 21:03:43 GMT',
       '0.2.1': 'Fri, 18 Dec 2026 09:47:01 GMT',
       '0.2.0': 'Fri, 18 Dec 2026 08:21:03 GMT',
       '0.1.1': 'Sun, 13 Dec 2026 01:18:08 GMT',
