@@ -6,7 +6,18 @@
     <description>Updates und neue Releases von VideoVault.</description>
     <language>de</language>
     <atom:link href="https://video-vault.de/de/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Fri, 18 Dec 2026 09:58:01 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 20:55:16 GMT</lastBuildDate>
+    <item>
+      <title>VideoVault 0.2.2</title>
+      <link>https://github.com/video-vault-org/video-vault-webapp/releases/tag/v0.2.2</link>
+      <guid isPermaLink="false">urn:video-vault:release:0.2.2</guid>
+      <pubDate>Sun, 20 Dec 2026 20:55:16 GMT</pubDate>
+      <category>Release</category>
+      <description><![CDATA[
+        <p lang="de">Das Docker-Image von VideoVault 0.2.2 verwendet Node.js 26.15.1 für den Build und zur Laufzeit.</p>
+        <p lang="de"><a href="https://github.com/video-vault-org/video-vault-webapp/releases/tag/v0.2.2">GitHub-Release und Änderungen</a> · <a href="https://hub.docker.com/r/johanna1988/videovault/tags?name=0.2.2">Docker-Image: johanna1988/videovault:0.2.2</a></p>
+      ]]></description>
+    </item>
     <item>
       <title>VideoVault 0.2.1</title>
       <link>https://github.com/video-vault-org/video-vault-webapp/releases/tag/v0.2.1</link>
