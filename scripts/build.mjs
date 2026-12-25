@@ -108,7 +108,7 @@ const metadata = function (language, page, width, height) {
 };
 
 const resourcePaths = function (html) {
-  return html.replace(/(href|src|srcset)="(assets\/[^"\n]+|favicon\.ico|styles\.css|rss-(?:de|en)\.xml)"/g, '$1="../$2"');
+  return html.replace(/(href|src)="(assets\/[^"\n]+|favicon\.ico|styles\.css|rss-(?:de|en)\.xml)"/g, '$1="../$2"');
 };
 
 const navigation = function (language, page, className) {
@@ -147,7 +147,7 @@ const home = function (source, language, width, height, page = 'home') {
   const body = resourcePaths(`${header}\n${content}\n${footer}`)
     .replace(/href="(?:\.\.\/)?SECURITY-ARCHITECTURE\.html([^"]*)"/g, (_match, fragment) => `href="${pages.security[language].file}${fragment}"`)
     .replace(/href="(?:de|en)\/(?:impressum|imprint)\.html"/g, `href="${pages.imprint[language].file}"`)
-    .replace(/href="(?:de|en)\/(?:datenschutz|privacy)\.html"/g, `href="${pages.privacy[language].file}"`)
+    .replace(/href="(?:de|en)\/(?:datenschutz|privacy)\.html(#[^"]*)?"/g, `href="${pages.privacy[language].file}$1"`)
     .replace(/href="(?:de|en)\/rss\.xml"/g, 'href="rss.xml"')
     .replaceAll('href="../index.html#en"', 'href="index.html"')
     .replaceAll('href="../index.html"', 'href="index.html"')

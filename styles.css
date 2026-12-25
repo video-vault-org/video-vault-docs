@@ -529,47 +529,49 @@ button.button {
   width: min(840px, 90%);
   margin: 0 auto clamp(32px, 6vw, 72px);
 }
-.intro-film a,
-.intro-film video {
+.intro-play,
+.intro-player iframe {
   display: block;
-  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #041f26;
+  border: 0;
+  padding: 0;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 16px 40px #19353820;
 }
-.intro-film img {
-  position: absolute;
-  height: 100%;
-  object-fit: cover;
+.intro-play {
+  position: relative;
+  cursor: pointer;
+  font: inherit;
 }
-.intro-film span {
+.intro-play > span {
   position: absolute;
-  bottom: 8%;
+  bottom: 7%;
   left: 5%;
+  max-width: 90%;
   background: var(--paper);
   color: var(--ink);
-  padding: 9px 18px;
-  font-size: 15px;
+  padding: 8px 14px;
+  font-size: clamp(12px, 2vw, 15px);
   font-weight: 650;
   border-radius: 24px;
 }
-.intro-film a:is(:hover, :focus-visible) span {
+.intro-play:is(:hover, :focus-visible) > span {
   background: #ffdb51;
 }
-@media (max-width: 600px) and (orientation: portrait) {
-  .intro-film {
-    width: min(84%, 44svh);
-  }
-  .intro-film a,
-  .intro-film video {
-    aspect-ratio: 9 / 16;
-  }
-  .intro-film span {
-    left: 50%;
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
+.intro-close {
+  margin-top: 12px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--green);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+}
+.intro-film figcaption {
+  font-size: 14px;
+  padding: 14px 0 0;
 }

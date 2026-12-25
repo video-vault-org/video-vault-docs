@@ -356,22 +356,17 @@ test('missing language source content fails without deleting the last successful
   }
 });
 
-test('keeps the local film and subtitles inert until playback is requested', async () => {
-  for (const language of ['de', 'en']) {
+test('publishes local landscape previews and a consent notice without loading a YouTube player', async () => {
+  for (const [language, id] of Object.entries({ de: 'fGUOaBZPCVs', en: 'FacJgTBYWOY' })) {
     const html = await readFile(filename(`/${language}/`), { encoding: 'utf8' });
-    const template = html.match(/<template>([\s\S]*?)<\/template>/)?.[1];
-    assert(template?.includes('<video controls playsinline preload="none"'));
-    assert(!html.replace(template, '').includes('<video'));
-    assert(!html.includes('<iframe'));
+    assert(html.includes(`data-video-id="${id}"`));
+    assert(html.includes(`src="../assets/intro/${language}.jpg"`));
     assert(html.includes('src="../assets/intro/player.js"'));
-    assert(html.includes('srcset="../assets/intro/portrait.jpg"'));
-    assert(html.includes(`href="../assets/intro/${language}.mp4"`));
-    assert(template.includes(`src="../assets/intro/${language}-vertical.mp4"`));
-    assert(template.includes(`src="../assets/intro/${language}.mp4"`));
-    assert(template.includes(`srclang="${language}"`));
-    assert(template.includes(`src="../assets/intro/${language}.vtt"`));
-    const captions = await readFile(join(output, 'assets/intro', language + '.vtt'), { encoding: 'utf8' });
-    assert.match(captions, /^WEBVTT/);
-    assert(captions.includes(language === 'de' ? 'Deine Kontrolle.' : 'Your control.'));
+    assert(html.includes(`href="${files[language].privacy}#youtube"`));
+    assert(html.includes(`aria-describedby="${language}-video-note"`));
+    assert(!/<iframe|<video|\.mp4|portrait\.jpg|src="https?:/i.test(html));
+    const privacy = await readFile(filename(`/${language}/${files[language].privacy}`), { encoding: 'utf8' });
+    assert(privacy.includes('id="youtube"'));
+    assert(privacy.includes('youtube-nocookie.com'));
   }
 });
