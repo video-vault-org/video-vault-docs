@@ -106,7 +106,7 @@ test('adds complete static Open Graph tags and real, absolute image dimensions o
 test('keeps all local navigation, section anchors, screenshots, styles and favicons resolvable', async () => {
   for (const path of paths) {
     const html = await readFile(filename(path), { encoding: 'utf8' });
-    for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+    for (const match of html.matchAll(/\b(?:href|src|srcset)="([^"]+)"/g)) {
       const target = new URL(match[1], origin + path);
       if (target.origin !== origin) continue;
       const destination = filename(target.pathname);
@@ -353,5 +353,25 @@ test('missing language source content fails without deleting the last successful
     assert((await readFile(join(output, 'en/index.html'), { encoding: 'utf8' })).includes('<html lang="en"'));
   } finally {
     await writeFile(join(root, 'index.html'), source, { encoding: 'utf8' });
+  }
+});
+
+test('keeps the local film and subtitles inert until playback is requested', async () => {
+  for (const language of ['de', 'en']) {
+    const html = await readFile(filename(`/${language}/`), { encoding: 'utf8' });
+    const template = html.match(/<template>([\s\S]*?)<\/template>/)?.[1];
+    assert(template?.includes('<video controls playsinline preload="none"'));
+    assert(!html.replace(template, '').includes('<video'));
+    assert(!html.includes('<iframe'));
+    assert(html.includes('src="../assets/intro/player.js"'));
+    assert(html.includes('srcset="../assets/intro/portrait.jpg"'));
+    assert(html.includes(`href="../assets/intro/${language}.mp4"`));
+    assert(template.includes(`src="../assets/intro/${language}-vertical.mp4"`));
+    assert(template.includes(`src="../assets/intro/${language}.mp4"`));
+    assert(template.includes(`srclang="${language}"`));
+    assert(template.includes(`src="../assets/intro/${language}.vtt"`));
+    const captions = await readFile(join(output, 'assets/intro', language + '.vtt'), { encoding: 'utf8' });
+    assert.match(captions, /^WEBVTT/);
+    assert(captions.includes(language === 'de' ? 'Deine Kontrolle.' : 'Your control.'));
   }
 });

@@ -108,7 +108,7 @@ const metadata = function (language, page, width, height) {
 };
 
 const resourcePaths = function (html) {
-  return html.replace(/(href|src)="(assets\/[^"\n]+|favicon\.ico|styles\.css|rss-(?:de|en)\.xml)"/g, '$1="../$2"');
+  return html.replace(/(href|src|srcset)="(assets\/[^"\n]+|favicon\.ico|styles\.css|rss-(?:de|en)\.xml)"/g, '$1="../$2"');
 };
 
 const navigation = function (language, page, className) {
@@ -153,7 +153,7 @@ const home = function (source, language, width, height, page = 'home') {
     .replaceAll('href="../index.html"', 'href="index.html"')
     .replaceAll('href="index.html#en"', 'href="index.html"')
     .replaceAll('href="./"', 'href="index.html"');
-  return `<!doctype html>\n<html lang="${language}" prefix="og: https://ogp.me/ns#">\n  ${head(source, language, page, width, height)}\n<body>\n${body}\n${page === 'home' ? '<script src="../rss-subscribe.js" defer></script>\n' : ''}</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${language}" prefix="og: https://ogp.me/ns#">\n  ${head(source, language, page, width, height)}\n<body>\n${body}\n${page === 'home' ? '<script src="../assets/intro/player.js" defer></script>\n<script src="../rss-subscribe.js" defer></script>\n' : ''}</body>\n</html>\n`;
 };
 
 const security = function (source, language, width, height) {
